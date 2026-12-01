@@ -25,6 +25,7 @@ import PhysicalTestPage from './features/physical-test/pages/PhysicalTestPage';
 import PhysicalTestDetailPage from './features/physical-test/pages/PhysicalTestDetailPage';
 import PhysicalTestSettingsPage from './features/physical-test/pages/PhysicalTestSettingsPage';
 import PhysicalTestReportPage from './features/physical-test/pages/PhysicalTestReportPage';
+import SettingsPage from './features/settings/pages/SettingsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function OldEventReportRedirect() {
@@ -51,6 +52,7 @@ function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/atlet" element={<AthleteListPage />} />
             <Route
               path="/atlet/tambah"

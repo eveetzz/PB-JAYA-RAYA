@@ -91,13 +91,14 @@ export default function ManualUserModal({ open, onClose, onSubmit }) {
                 {result.temporaryPassword}
               </div>
               <span className="text-xs text-muted">
-                Pengguna wajib mengganti password saat login pertama.
+                Pengguna disarankan mengganti password lewat menu Settings
+                setelah login.
               </span>
             </div>
           ) : (
             <span className="text-xs text-muted">
-              Password menggunakan nilai yang Anda isi. Pengguna wajib
-              mengganti password saat login pertama.
+              Password menggunakan nilai yang Anda isi. Pengguna disarankan
+              mengganti password lewat menu Settings setelah login.
             </span>
           )}
         </div>

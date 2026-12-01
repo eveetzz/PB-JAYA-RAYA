@@ -1,5 +1,5 @@
 import express from "express";
-import { login } from "./auth.service.js";
+import { changePassword, login } from "./auth.service.js";
 import { COOKIE_MAX_AGE, NODE_ENV } from "../../config/env.js";
 import { findByUidUser } from "./auth.repository.js";
 import { appError } from "../../utils/errorHandler.js";
@@ -48,6 +48,20 @@ export const checkAuthController = async (req, res, next) => {
   } catch (error) {
     next(error);
   } 
+};
+
+export const changePasswordController = async (req, res, next) => {
+  try {
+    const updated = await changePassword(req.user.uidUser, req.body);
+
+    return res.status(200).json({
+      status: "success",
+      message: "Password berhasil diganti",
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 export const logoutController = async (req, res, next) => {

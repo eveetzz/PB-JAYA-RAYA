@@ -97,7 +97,7 @@ export default function CreateUserModal({ open, onClose, user, onSubmit }) {
                 {temporaryPassword}
               </div>
               <span className="text-xs text-muted">
-                Pengguna wajib mengganti password saat login pertama.
+                Disarankan mengganti password lewat menu Settings setelah login.
               </span>
             </div>
           )}

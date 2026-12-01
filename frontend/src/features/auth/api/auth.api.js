@@ -9,4 +9,8 @@ export const authApi = {
 
   logout: () =>
     api.post('/auth/logout'),
+
+  // Ganti password milik sendiri. Backend mengambil uidUser dari sesi.
+  changePassword: (payload) =>
+    api.post('/auth/change-password', payload),
 };

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Settings,
   LogOut,
+  AlertCircle,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -106,6 +107,10 @@ export default function Sidebar({ open, onClose }) {
     if (!item.roles.includes(role)) return null;
     const { label, path: target } = resolveItem(item);
     const isActive = Boolean(activeTarget && target === activeTarget);
+    // Peringatan halus: password masih password sementara/bawaan.
+    // Tidak memaksa redirect, hanya penanda di menu Settings.
+    const needsPasswordChange =
+      item.path === "/settings" && user?.mustChangePassword === true;
     return (
       <NavLink
         key={item.path}
@@ -119,6 +124,18 @@ export default function Sidebar({ open, onClose }) {
       >
         {getNavIcon(item.icon)}
         <span className="text-sm leading-4">{label}</span>
+        {needsPasswordChange && (
+          <span
+            className="ml-auto shrink-0 flex items-center"
+            title="Password belum diganti"
+          >
+            <AlertCircle
+              className="w-4 h-4 text-amber-500"
+              aria-label="Password belum diganti"
+              role="img"
+            />
+          </span>
+        )}
       </NavLink>
     );
   };
