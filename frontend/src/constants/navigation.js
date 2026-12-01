@@ -48,7 +48,7 @@ export const NAV_SECTIONS = [
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.PELATIH, ROLES.OFFICIAL],
       },
       {
-        label: 'Daftar Pertandingan',
+        label: 'Daftar Turnamen',
         path: '/pertandingan',
         icon: Swords,
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.PELATIH, ROLES.OFFICIAL],
