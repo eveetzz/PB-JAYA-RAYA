@@ -500,7 +500,7 @@ export default function MatchRoundFormPage() {
             ) : (
               <div className="space-y-3.5 pt-1">
                 {/* Header Kolom ATLET KITA vs LAWAN */}
-                <div className="grid grid-cols-[110px_1fr_24px_1fr] items-center gap-3 sm:grid-cols-[170px_1fr_36px_1fr] sm:gap-5">
+                <div className="hidden sm:grid sm:grid-cols-[170px_1fr_36px_1fr] sm:items-center sm:gap-5">
                   <div />
                   <p className="text-center text-[11px] font-bold tracking-wider text-ink uppercase">
                     Atlet Kita
@@ -691,7 +691,7 @@ function Field({ label, required = false, children }) {
 
 function ScoreRow({ label, kita, lawan, onChange, kitaField, lawanField }) {
   return (
-    <div className="grid grid-cols-[110px_1fr_24px_1fr] items-center gap-3 sm:grid-cols-[170px_1fr_36px_1fr] sm:gap-5">
+    <div className="flex flex-col gap-2 sm:grid sm:grid-cols-[170px_1fr_36px_1fr] sm:items-center sm:gap-5">
       <label
         htmlFor={kitaField}
         className="text-xs font-bold text-ink sm:text-sm"
@@ -699,31 +699,33 @@ function ScoreRow({ label, kita, lawan, onChange, kitaField, lawanField }) {
         {label}
       </label>
 
-      <input
-        id={kitaField}
-        type="number"
-        min="0"
-        max="30"
-        value={kita}
-        onChange={(e) => onChange(kitaField, e.target.value)}
-        placeholder="0"
-        className="h-11 sm:h-12 w-full rounded-lg border border-brand/25 bg-surface/50 px-3 text-center text-base sm:text-lg font-bold text-ink transition focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/15"
-      />
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:contents">
+        <input
+          id={kitaField}
+          type="number"
+          min="0"
+          max="30"
+          value={kita}
+          onChange={(e) => onChange(kitaField, e.target.value)}
+          placeholder="0"
+          className="h-11 sm:h-12 w-full rounded-lg border border-brand/25 bg-surface/50 px-3 text-center text-base sm:text-lg font-bold text-ink transition focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/15"
+        />
 
-      <span className="text-center text-xs font-extrabold tracking-wider text-ink">
-        VS
-      </span>
+        <span className="text-center text-xs font-extrabold tracking-wider text-ink">
+          VS
+        </span>
 
-      <input
-        id={lawanField}
-        type="number"
-        min="0"
-        max="30"
-        value={lawan}
-        onChange={(e) => onChange(lawanField, e.target.value)}
-        placeholder="0"
-        className="h-11 sm:h-12 w-full rounded-lg border border-brand/25 bg-surface/50 px-3 text-center text-base sm:text-lg font-bold text-ink transition focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/15"
-      />
+        <input
+          id={lawanField}
+          type="number"
+          min="0"
+          max="30"
+          value={lawan}
+          onChange={(e) => onChange(lawanField, e.target.value)}
+          placeholder="0"
+          className="h-11 sm:h-12 w-full rounded-lg border border-brand/25 bg-surface/50 px-3 text-center text-base sm:text-lg font-bold text-ink transition focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/15"
+        />
+      </div>
     </div>
   );
 }

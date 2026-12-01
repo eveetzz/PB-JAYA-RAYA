@@ -477,6 +477,81 @@ export const findPeriodByUid = async (uidPeriodeTes) => {
   });
 };
 
+const antropometriInclude = {
+  periode: {
+    select: {
+      uidPeriodeTes: true,
+      tahun: true,
+      periode: true,
+      jenisKelamin: true,
+      tanggalPelaksanaan: true,
+    },
+  },
+  atlet: {
+    select: {
+      uidAtlet: true,
+      namaLengkap: true,
+      idPbsi: true,
+      jenisKelamin: true,
+    },
+  },
+};
+
+export const findAnthropometryByPeriodAndAthlete = async (
+  uidPeriodeTes,
+  uidAtlet,
+) => {
+  return prisma.tAntropometriTesFisik.findFirst({
+    where: { uidPeriodeTes, uidAtlet, deletedAt: null },
+  });
+};
+
+export const findAnthropometryByPeriod = async (uidPeriodeTes) => {
+  return prisma.tAntropometriTesFisik.findMany({
+    where: { uidPeriodeTes, deletedAt: null },
+    include: antropometriInclude,
+    orderBy: [{ atlet: { namaLengkap: "asc" } }],
+  });
+};
+
+export const findAnthropometryByAthlete = async ({ uidAtlet, tahun }) => {
+  return prisma.tAntropometriTesFisik.findMany({
+    where: {
+      uidAtlet,
+      deletedAt: null,
+      ...(tahun ? { periode: { tahun: Number(tahun) } } : {}),
+    },
+    include: antropometriInclude,
+    orderBy: [{ periode: { tanggalPelaksanaan: "asc" } }],
+  });
+};
+
+export const upsertAnthropometry = async (data, userUid) => {
+  return prisma.tAntropometriTesFisik.upsert({
+    where: {
+      uidPeriodeTes_uidAtlet: {
+        uidPeriodeTes: data.uidPeriodeTes,
+        uidAtlet: data.uidAtlet,
+      },
+    },
+    create: {
+      uidPeriodeTes: data.uidPeriodeTes,
+      uidAtlet: data.uidAtlet,
+      tinggiBadan: data.tinggiBadan,
+      beratBadan: data.beratBadan,
+      createdBy: userUid,
+      updatedBy: userUid,
+    },
+    update: {
+      tinggiBadan: data.tinggiBadan,
+      beratBadan: data.beratBadan,
+      deletedAt: null,
+      deletedBy: null,
+      updatedBy: userUid,
+    },
+  });
+};
+
 export const findPeriodByKey = async ({ tahun, periode, jenisKelamin }) => {
   return prisma.mPeriodeTes.findFirst({
     where: { tahun, periode, jenisKelamin, deletedAt: null },

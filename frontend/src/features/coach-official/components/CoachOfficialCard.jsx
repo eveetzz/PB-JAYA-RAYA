@@ -33,8 +33,8 @@ export default function CoachOfficialCard({
       tabIndex={0}
       onClick={() => onView?.(person)}
       onKeyDown={handleKeyDown}
-      className={`flex flex-col items-center h-full self-stretch bg-white p-4 md:p-6 rounded-lg border border-brand/20  cursor-pointer transition-all duration-200
-        ${incomplete ? "border-l-[#ba1a1a] border-l-4" : "border-l-[##ba1a1a]"}
+      className={`flex flex-col items-center h-full self-stretch bg-white p-4 md:p-6 rounded-lg border border-brand/20 border-l-4 cursor-pointer transition-all duration-200
+        ${incomplete ? "border-l-[#ba1a1a]" : "border-l-brand/20"}
         hover:bg-gray-50 hover:shadow-sm
         focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40`}
     >

@@ -40,6 +40,8 @@ export default function TestInputModal({
   const [previewLoading, setPreviewLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [tinggiBadan, setTinggiBadan] = useState('');
+  const [beratBadan, setBeratBadan] = useState('');
 
   const canPickTest = tests.length > 0;
   const activeTest =
@@ -60,6 +62,8 @@ export default function TestInputModal({
       const initialTest = test || tests[0] || null;
       setUidJenisTes(initialTest?.uidJenisTes || '');
       setUidAtlet(initialAthlete?.uidAtlet || '');
+      setTinggiBadan(initialAthlete?.antropometri?.tinggiBadan ?? '');
+      setBeratBadan(initialAthlete?.antropometri?.beratBadan ?? '');
       const initialSubs = initialTest?.subTesList || [];
       const firstActive =
         initialSubs.find((item) => item.aktif) || initialSubs[0];
@@ -166,6 +170,8 @@ export default function TestInputModal({
         uidJenisTes: activeTest.uidJenisTes,
         uidSubTes: uidSubTes || null,
         parameter,
+        tinggiBadan,
+        beratBadan,
       });
       await onSaved();
       onClose();
@@ -254,7 +260,15 @@ export default function TestInputModal({
           <select
             id="test-atlet"
             value={uidAtlet}
-            onChange={(event) => setUidAtlet(event.target.value)}
+            onChange={(event) => {
+              const uid = event.target.value;
+              const athlete = athletes.find(
+                (item) => item.uidAtlet === uid,
+              );
+              setUidAtlet(uid);
+              setTinggiBadan(athlete?.antropometri?.tinggiBadan ?? '');
+              setBeratBadan(athlete?.antropometri?.beratBadan ?? '');
+            }}
             className={controlClass}
           >
             <option value="">Pilih atlet</option>
@@ -267,6 +281,51 @@ export default function TestInputModal({
           <p className="mt-1 text-xs text-muted">
             {period.jenisKelamin === 'L' ? 'Putra' : 'Putri'} • Pelaksanaan{' '}
             {period.tanggalPelaksanaan}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="antropometri-tinggi"
+              className="block mb-2 text-sm font-semibold text-ink"
+            >
+              Tinggi Badan (cm)
+            </label>
+            <input
+              id="antropometri-tinggi"
+              type="number"
+              min="0"
+              max="250"
+              step="0.1"
+              placeholder="Contoh: 172"
+              value={tinggiBadan}
+              onChange={(event) => setTinggiBadan(event.target.value)}
+              className={controlClass}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="antropometri-berat"
+              className="block mb-2 text-sm font-semibold text-ink"
+            >
+              Berat Badan (kg)
+            </label>
+            <input
+              id="antropometri-berat"
+              type="number"
+              min="0"
+              max="300"
+              step="0.1"
+              placeholder="Contoh: 58"
+              value={beratBadan}
+              onChange={(event) => setBeratBadan(event.target.value)}
+              className={controlClass}
+            />
+          </div>
+          <p className="sm:col-span-2 text-xs text-muted">
+            Tinggi dan berat badan dicatat sekali per periode. Data ini hanya
+            untuk pemantauan perkembangan dan tidak memengaruhi hasil tes.
           </p>
         </div>
 

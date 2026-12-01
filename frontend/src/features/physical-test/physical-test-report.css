@@ -12,8 +12,8 @@
 }
 
 .physical-report-toolbar {
-  max-width: 1400px;
-  margin: 0 auto 20px;
+  width: 100%;
+  margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -250,8 +250,8 @@
 
 .physical-report-error,
 .physical-report-loading {
-  max-width: 1400px;
-  margin: 0 auto 16px;
+width: 100%;
+  margin-bottom: 16px;
   padding: 14px 16px;
   border-radius: 8px;
   font-size: 13px;
@@ -270,9 +270,8 @@
 }
 
 .physical-report-sheet {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 16px;
+width: 100%;
+  padding: 28px;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   background: #ffffff;

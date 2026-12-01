@@ -32,7 +32,7 @@ export default function UserDetailModal({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={!editing}
-          className={`w-full rounded-lg px-3 py-2 text-[15px] font-medium ${
+          className={`w-full rounded-lg px-3 py-2 text-base sm:text-[15px] font-medium ${
             editing
               ? 'border border-brand/25 bg-surface/50 text-ink transition focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/15'
               : 'border border-transparent bg-transparent text-ink'

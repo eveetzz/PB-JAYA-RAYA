@@ -208,17 +208,18 @@ export default function TestTypeManager({ tests, onChanged }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted">
           Atur jenis tes, sub tes, parameter input, dan konfigurasi perhitungan.
         </p>
         <button
           type="button"
           onClick={openTestCreate}
-          className="flex items-center gap-2 rounded bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-dark"
+          aria-label="Tambah Jenis Tes"
+          className="flex items-center gap-2 self-start rounded bg-brand px-3 py-2.5 text-sm font-bold text-white hover:bg-brand-dark sm:px-4"
         >
           <Plus className="w-4 h-4" />
-          Tambah Jenis Tes
+          <span className="hidden sm:inline">Tambah Jenis Tes</span>
         </button>
       </div>
 
@@ -229,18 +230,20 @@ export default function TestTypeManager({ tests, onChanged }) {
             className="flex flex-col gap-3 rounded-xl border border-line bg-white p-5"
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <span className="text-xs font-bold uppercase tracking-wide text-brand">
                   {test.kode}
                 </span>
-                <h3 className="mt-1 text-lg font-bold text-ink">{test.nama}</h3>
+                <h3 className="mt-1 truncate text-lg font-bold text-ink">
+                  {test.nama}
+                </h3>
                 <p className="text-xs text-muted mt-1">
                   {test.satuan} • {ARAH_LABEL[test.arah] || test.arah}
                   {test.mode ? ` • ${MODE_LABEL[test.mode] || test.mode}` : ''}
                 </p>
               </div>
               <span
-                className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
                   test.aktif
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'bg-gray-100 text-gray-600'
@@ -277,29 +280,35 @@ export default function TestTypeManager({ tests, onChanged }) {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-line">
+            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2">
               <button
                 type="button"
                 onClick={() => openTestEdit(test)}
-                className="rounded border border-line px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface"
+                aria-label={`Ubah ${test.nama}`}
+                className="flex items-center gap-1.5 rounded border border-line px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-surface sm:px-3"
               >
-                Ubah Tes
+                <Pencil className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Ubah Tes</span>
               </button>
               {test.butuhSubTes && (
                 <button
                   type="button"
                   onClick={() => openSubTestCreate(test)}
-                  className="rounded border border-brand/30 bg-brand/5 px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand/10"
+                  aria-label={`Tambah sub tes pada ${test.nama}`}
+                  className="flex items-center gap-1.5 rounded border border-brand/30 bg-brand/5 px-2.5 py-1.5 text-xs font-bold text-brand hover:bg-brand/10 sm:px-3"
                 >
-                  Tambah Sub Tes
+                  <Plus className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Tambah Sub Tes</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setDeletingTest(test)}
-                className="ml-auto rounded border border-line px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                aria-label={`Hapus ${test.nama}`}
+                className="ml-auto flex items-center gap-1.5 rounded border border-line px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 sm:px-3"
               >
-                Hapus
+                <Trash2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Hapus</span>
               </button>
             </div>
           </div>

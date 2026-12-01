@@ -16,7 +16,9 @@ import {
   editStandardController,
   editSubTestController,
   editTestController,
+  fetchAthleteAnthropometryController,
   fetchAthleteResultsController,
+  fetchPeriodAnthropometryController,
   fetchPeriodAthletesController,
   fetchPeriodController,
   fetchPeriodResultsController,
@@ -24,10 +26,12 @@ import {
   fetchStandardsController,
   fetchTestsController,
   previewResultController,
+  saveAnthropometryController,
   saveResultController,
   validateStandardController,
 } from "./physical-test.controller.js";
 import {
+  anthropometryPayload,
   athleteOptionsSchema,
   athleteResultQuerySchema,
   createPeriodSchema,
@@ -174,6 +178,19 @@ router.get(
 );
 
 router.get(
+  "/periods/:uidPeriodeTes/anthropometry",
+  protect("physical-test:read"),
+  fetchPeriodAnthropometryController,
+);
+
+router.post(
+  "/periods/:uidPeriodeTes/anthropometry",
+  protect("physical-test:input"),
+  validate(anthropometryPayload),
+  saveAnthropometryController,
+);
+
+router.get(
   "/periods/:uidPeriodeTes/results",
   protect("physical-test:read"),
   validate(resultListSchema, "query"),
@@ -221,6 +238,19 @@ router.get(
     return next();
   },
   fetchAthleteResultsController,
+);
+
+router.get(
+  "/athletes/:uidAtlet/anthropometry",
+  protect("physical-test:read"),
+  validate(athleteResultQuerySchema, "query"),
+  (req, res, next) => {
+    if (req.user.role === "Atlet" && req.user.uidAtlet !== req.params.uidAtlet) {
+      return next(appError("Hak akses tidak tersedia untuk role ini", 403));
+    }
+    return next();
+  },
+  fetchAthleteAnthropometryController,
 );
 
 export default router;

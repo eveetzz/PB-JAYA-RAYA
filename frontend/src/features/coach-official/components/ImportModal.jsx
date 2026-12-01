@@ -252,7 +252,7 @@ export default function ImportModal({ open, tipe, onClose, onImported }) {
 
             {result.errors?.length > 0 && (
               <div className="max-h-56 overflow-auto rounded-lg border border-red-200">
-                <table className="w-full text-xs">
+                <table className="w-full min-w-[420px] text-xs">
                   <thead className="bg-red-50 text-red-800 sticky top-0">
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold">Baris</th>

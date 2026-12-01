@@ -61,7 +61,7 @@ export const getTrend = (nilai, nilaiSebelumnya, arah = 'NAIK') => {
   return {
     label: naik ? 'Naik' : 'Turun',
     arrow: naik ? '↑' : '↓',
-    baik: arah === 'TURUN' ? !naik : naik,
+    baik: arah === 'NETRAL' ? null : arah === 'TURUN' ? !naik : naik,
     delta,
   };
 };

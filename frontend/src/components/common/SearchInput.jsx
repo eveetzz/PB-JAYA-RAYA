@@ -11,7 +11,7 @@ export default function SearchInput({ placeholder = 'Cari...', value, onChange }
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-10 pr-4 py-2.5 bg-white rounded border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
+        className="w-full pl-10 pr-4 py-2.5 bg-white rounded border border-line text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
       />
     </div>
   );

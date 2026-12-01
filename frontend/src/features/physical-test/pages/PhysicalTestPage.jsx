@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CalendarDays,
+  ChevronDown,
   ClipboardList,
   FileBarChart,
   Loader2,
@@ -128,7 +129,7 @@ export default function PhysicalTestPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate('/tes-fisik/laporan')}
+            onClick={() => navigate("/tes-fisik/laporan")}
             aria-label="Laporan Tes Fisik"
             className="flex items-center gap-2 rounded border border-line bg-white px-3 py-2.5 text-sm font-semibold text-ink hover:bg-surface sm:px-4"
           >
@@ -167,37 +168,49 @@ export default function PhysicalTestPage() {
       )}
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <select
-          value={tahun}
-          onChange={(event) => {
-            setPage(1);
-            setTahun(event.target.value);
-          }}
-          className={`${controlClass} w-full md:w-auto md:max-w-44`}
-        >
-          <option value="">Semua Tahun</option>
-          {YEAR_OPTIONS.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
+        <div className="relative w-full md:w-auto md:min-w-44">
+          <select
+            value={tahun}
+            onChange={(event) => {
+              setPage(1);
+              setTahun(event.target.value);
+            }}
+            className={`${controlClass} w-full appearance-none pr-9 cursor-pointer`}
+          >
+            <option value="">Semua Tahun</option>
+            {YEAR_OPTIONS.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={15}
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+          />
+        </div>
 
-        <select
-          value={jenisKelamin}
-          onChange={(event) => {
-            setPage(1);
-            setJenisKelamin(event.target.value);
-          }}
-          className={`${controlClass} w-full md:w-auto md:max-w-44`}
-        >
-          <option value="">Semua Jenis Kelamin</option>
-          {GENDER_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="relative w-full md:w-auto md:min-w-48">
+          <select
+            value={jenisKelamin}
+            onChange={(event) => {
+              setPage(1);
+              setJenisKelamin(event.target.value);
+            }}
+            className={`${controlClass} w-full appearance-none pr-9 cursor-pointer`}
+          >
+            <option value="">Semua Jenis Kelamin</option>
+            {GENDER_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={15}
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+          />
+        </div>
       </div>
 
       {loading ? (
@@ -230,7 +243,7 @@ export default function PhysicalTestPage() {
               tabIndex={0}
               onClick={() => navigate(`/tes-fisik/${period.uidPeriodeTes}`)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+                if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
                   navigate(`/tes-fisik/${period.uidPeriodeTes}`);
                 }

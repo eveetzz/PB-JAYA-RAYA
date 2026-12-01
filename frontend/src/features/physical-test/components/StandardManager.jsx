@@ -235,10 +235,11 @@ export default function StandardManager({ tests }) {
         <button
           type="button"
           onClick={openCreate}
-          className="flex items-center gap-2 self-start rounded bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-dark"
+          aria-label="Tambah Standar"
+          className="flex items-center gap-2 self-start rounded bg-brand px-3 py-2.5 text-sm font-bold text-white hover:bg-brand-dark sm:px-4"
         >
           <Plus className="w-4 h-4" />
-          Tambah Standar
+          <span className="hidden sm:inline">Tambah Standar</span>
         </button>
       </div>
 

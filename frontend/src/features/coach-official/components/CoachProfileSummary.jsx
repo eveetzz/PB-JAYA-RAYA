@@ -20,7 +20,7 @@ function SectionHeader({ icon: Icon, children }) {
 function InfoRow({ label, value, highlight = false }) {
   return (
     <div className="flex items-center px-4 py-3 border-b border-[#e7bdb8] last:border-b-0">
-      <span className="w-28 sm:w-44 flex-shrink-0 pr-3 text-[11px] font-bold text-[#5f5e5e] border-r-1 border-[#b80012]/40 uppercase leading-snug">
+      <span className="w-28 sm:w-44 flex-shrink-0 pr-3 text-[11px] font-bold text-[#5f5e5e] border-r border-[#b80012]/40 uppercase leading-snug">
         {label}
       </span>
       <span

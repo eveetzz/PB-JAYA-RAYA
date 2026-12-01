@@ -136,7 +136,7 @@ export default function ManualUserModal({ open, onClose, onSubmit }) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan password (opsional)"
                 minLength={5}
-                className="h-full w-full bg-transparent px-3.5 text-sm text-ink placeholder:text-muted/70 focus:outline-none"
+                className="h-full w-full bg-transparent px-3.5 text-base sm:text-sm text-ink placeholder:text-muted/70 focus:outline-none"
               />
               <button
                 type="button"

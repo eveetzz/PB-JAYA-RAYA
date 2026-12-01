@@ -23,7 +23,7 @@ function PhotoUpload({ files, existing, onFileChange }) {
   const previewUrl = preview || savedUrl;
 
   return (
-    <div className="flex flex-col justify-center items-center self-stretch bg-white p-8 rounded border-2 border-dashed border-[#e7bdb8]">
+    <div className="flex flex-col justify-center items-center w-full self-stretch bg-white p-8 rounded border-2 border-dashed border-[#e7bdb8]">
       <input
         ref={inputRef}
         type="file"

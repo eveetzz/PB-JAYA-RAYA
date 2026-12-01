@@ -5,6 +5,8 @@ import {
   addStandard,
   addSubTest,
   addTest,
+  fetchAthleteAnthropometry,
+  fetchPeriodAnthropometry,
   editPeriod,
   editStandard,
   editSubTest,
@@ -22,6 +24,7 @@ import {
   removeStandard,
   removeSubTest,
   removeTest,
+  saveAnthropometry,
   saveResult,
   validateStandard,
 } from "./physical-test.service.js";
@@ -208,6 +211,40 @@ export const fetchPeriodAthletesController = async (req, res, next) => {
       req.query,
     );
     return respond(res, data, "Berhasil mengambil daftar atlet periode");
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const fetchPeriodAnthropometryController = async (req, res, next) => {
+  try {
+    const data = await fetchPeriodAnthropometry(req.params.uidPeriodeTes);
+    return respond(res, data, "Berhasil mengambil data antropometri periode");
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const saveAnthropometryController = async (req, res, next) => {
+  try {
+    const data = await saveAnthropometry(
+      req.params.uidPeriodeTes,
+      req.body,
+      req.user.uidUser,
+    );
+    return respond(res, data, "Data antropometri berhasil disimpan");
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const fetchAthleteAnthropometryController = async (req, res, next) => {
+  try {
+    const data = await fetchAthleteAnthropometry(
+      req.params.uidAtlet,
+      req.query,
+    );
+    return respond(res, data, "Berhasil mengambil riwayat antropometri atlet");
   } catch (error) {
     next(error);
   }

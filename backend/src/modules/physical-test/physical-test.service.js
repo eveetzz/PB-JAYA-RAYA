@@ -8,6 +8,8 @@ import {
   countActiveAthletesByGender,
   countResultsByPeriod,
   createPeriod,
+  findAnthropometryByAthlete,
+  findAnthropometryByPeriod,
   createStandard,
   createSubTest,
   createTest,
@@ -43,6 +45,7 @@ import {
   updateStandard,
   updateSubTest,
   updateTest,
+  upsertAnthropometry,
   upsertResult,
 } from "./physical-test.repository.js";
 
@@ -93,6 +96,28 @@ const mapResult = (result) => ({
       }
     : null,
 });
+
+const mapAnthropometry = (row) => ({
+  uidAntropometri: row.uidAntropometri,
+  uidPeriodeTes: row.uidPeriodeTes,
+  uidAtlet: row.uidAtlet,
+  tinggiBadan: row.tinggiBadan,
+  beratBadan: row.beratBadan,
+  updatedAt: row.updatedAt,
+  atlet: row.atlet || null,
+  periode: row.periode
+    ? {
+        ...row.periode,
+        tanggalPelaksanaan: tanggalOnly(row.periode.tanggalPelaksanaan),
+      }
+    : null,
+});
+
+const angkaOpsional = (value) => {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+};
 
 const assertUniqueKode = async (kode, excludeUid = null) => {
   const existing = await findTestByKode(kode);
@@ -529,13 +554,14 @@ export const fetchPeriodAthletes = async (uidPeriodeTes, query = {}) => {
   const period = await findPeriodByUid(uidPeriodeTes);
   if (!period) throw appError("Periode tes tidak ditemukan", 404);
 
-  const [athletes, results, totalAtlet] = await Promise.all([
+  const [athletes, results, totalAtlet, anthropometry] = await Promise.all([
     findActiveAthletes({
       jenisKelamin: period.jenisKelamin,
       search: query.search,
     }),
     countResultsByPeriod(uidPeriodeTes),
     countActiveAthletesByGender(period.jenisKelamin),
+    findAnthropometryByPeriod(uidPeriodeTes),
   ]);
 
   const hasilMap = new Map();
@@ -550,11 +576,23 @@ export const fetchPeriodAthletes = async (uidPeriodeTes, query = {}) => {
     });
   }
 
+  const antropometriMap = new Map(
+    anthropometry.map((row) => [row.uidAtlet, row]),
+  );
+
   const data = athletes.map((athlete) => ({
     ...athlete,
     tanggalLahir: tanggalOnly(athlete.tanggalLahir),
     usia: calculateAgeAtDate(athlete.tanggalLahir, period.tanggalPelaksanaan),
     hasil: hasilMap.get(athlete.uidAtlet) || [],
+    antropometri: mapAnthropometry(
+      antropometriMap.get(athlete.uidAtlet) || {
+        uidAtlet: athlete.uidAtlet,
+        uidPeriodeTes,
+        tinggiBadan: null,
+        beratBadan: null,
+      },
+    ),
   }));
 
   return {
@@ -565,6 +603,100 @@ export const fetchPeriodAthletes = async (uidPeriodeTes, query = {}) => {
       tanggalPelaksanaan: tanggalOnly(period.tanggalPelaksanaan),
       totalAtlet,
     },
+  };
+};
+
+const validasiPeriodeAtlet = async (uidPeriodeTes, uidAtlet) => {
+  const period = await findPeriodByUid(uidPeriodeTes);
+  if (!period) throw appError("Periode tes tidak ditemukan", 404);
+
+  const athlete = await findAthleteByUid(uidAtlet);
+  if (!athlete) throw appError("Atlet tidak ditemukan", 404);
+
+  if (athlete.jenisKelamin !== period.jenisKelamin) {
+    throw appError(
+      "Atlet tidak sesuai dengan jenis kelamin periode tes",
+      400,
+    );
+  }
+
+  return { period, athlete };
+};
+
+export const saveAnthropometry = async (
+  uidPeriodeTes,
+  payload,
+  userUid,
+) => {
+  await validasiPeriodeAtlet(uidPeriodeTes, payload.uidAtlet);
+
+  const tinggiBadan = angkaOpsional(payload.tinggiBadan);
+  const beratBadan = angkaOpsional(payload.beratBadan);
+
+  if (tinggiBadan === null && beratBadan === null) {
+    throw appError("Minimal tinggi badan atau berat badan harus diisi", 400);
+  }
+
+  const row = await upsertAnthropometry(
+    {
+      uidPeriodeTes,
+      uidAtlet: payload.uidAtlet,
+      tinggiBadan,
+      beratBadan,
+    },
+    userUid,
+  );
+
+  return mapAnthropometry(row);
+};
+
+const simpanAntropometriDariPayload = async (
+  uidPeriodeTes,
+  payload,
+  userUid,
+) => {
+  if (
+    payload.tinggiBadan === undefined &&
+    payload.beratBadan === undefined
+  ) {
+    return;
+  }
+
+  const tinggiBadan = angkaOpsional(payload.tinggiBadan);
+  const beratBadan = angkaOpsional(payload.beratBadan);
+  if (tinggiBadan === null && beratBadan === null) return;
+
+  await saveAnthropometry(
+    uidPeriodeTes,
+    {
+      uidAtlet: payload.uidAtlet,
+      tinggiBadan,
+      beratBadan,
+    },
+    userUid,
+  );
+};
+
+export const fetchPeriodAnthropometry = async (uidPeriodeTes) => {
+  const period = await findPeriodByUid(uidPeriodeTes);
+  if (!period) throw appError("Periode tes tidak ditemukan", 404);
+
+  const rows = await findAnthropometryByPeriod(uidPeriodeTes);
+  return { data: rows.map(mapAnthropometry) };
+};
+
+export const fetchAthleteAnthropometry = async (uidAtlet, query = {}) => {
+  const athlete = await findAthleteByUid(uidAtlet);
+  if (!athlete) throw appError("Atlet tidak ditemukan", 404);
+
+  const rows = await findAnthropometryByAthlete({
+    uidAtlet,
+    tahun: query.tahun,
+  });
+
+  return {
+    data: rows.map(mapAnthropometry),
+    meta: { uidAtlet, namaAtlet: athlete.namaLengkap, total: rows.length },
   };
 };
 
@@ -625,6 +757,8 @@ export const saveResult = async (uidPeriodeTes, payload, userUid) => {
     },
     userUid,
   );
+
+  await simpanAntropometriDariPayload(uidPeriodeTes, payload, userUid);
 
   return mapResult(saved);
 };

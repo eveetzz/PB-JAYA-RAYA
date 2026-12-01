@@ -208,11 +208,40 @@ export const athleteOptionsSchema = Joi.object({
   uidSubTes: Joi.string().uuid().allow(""),
 });
 
+const tinggiBadanField = Joi.number()
+  .min(0)
+  .max(250)
+  .empty("")
+  .allow(null)
+  .default(null);
+
+const beratBadanField = Joi.number()
+  .min(0)
+  .max(300)
+  .empty("")
+  .allow(null)
+  .default(null);
+
+export const anthropometryPayload = Joi.object({
+  uidAtlet: Joi.string().uuid().required(),
+  tinggiBadan: tinggiBadanField,
+  beratBadan: beratBadanField,
+}).custom((value, helpers) => {
+  if (value.tinggiBadan === null && value.beratBadan === null) {
+    return helpers.error("any.invalid");
+  }
+  return value;
+}).messages({
+  "any.invalid": "Minimal tinggi badan atau berat badan harus diisi",
+});
+
 export const previewSchema = Joi.object({
   uidAtlet: Joi.string().uuid().required(),
   uidJenisTes: Joi.string().uuid().required(),
   uidSubTes: Joi.string().uuid().allow(null, "").default(null),
   parameter: Joi.object().unknown(true).required(),
+  tinggiBadan: tinggiBadanField.optional(),
+  beratBadan: beratBadanField.optional(),
 });
 
 export const resultListSchema = Joi.object({

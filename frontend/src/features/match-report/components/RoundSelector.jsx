@@ -20,7 +20,7 @@ export default function RoundSelector({ rounds = [], active, onSelect }) {
               disabled={!enabled}
               onClick={() => enabled && onSelect(round)}
               title={enabled ? ROUND_LABEL[round] : 'Babak belum diinput'}
-              className={`min-w-[64px] rounded px-3 py-2 text-xs font-bold transition ${
+              className={`min-w-[56px] px-2.5 sm:min-w-[64px] sm:px-3 rounded py-2 text-xs font-bold transition ${
                 isActive
                   ? 'bg-brand text-white'
                   : enabled

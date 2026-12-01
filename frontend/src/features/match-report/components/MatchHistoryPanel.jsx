@@ -175,7 +175,7 @@ export default function MatchHistoryPanel({ athleteId }) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {reports.map((report) => {
             const sector = getSectorMeta(report.sektor);
             const hasRound = Boolean(report.babakTerakhir);

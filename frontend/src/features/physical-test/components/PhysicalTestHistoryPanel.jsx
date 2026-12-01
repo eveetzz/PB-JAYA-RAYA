@@ -58,6 +58,7 @@ const trentClass = (baik) => {
 
 export default function PhysicalTestHistoryPanel({ athleteId }) {
   const [results, setResults] = useState([]);
+  const [antropometri, setAntropometri] = useState([]);
   const [selectedPeriodUid, setSelectedPeriodUid] = useState(null);
   const [activeMetric, setActiveMetric] = useState('');
   const [search, setSearch] = useState('');
@@ -71,8 +72,14 @@ export default function PhysicalTestHistoryPanel({ athleteId }) {
       setLoading(true);
       setError('');
       try {
-        const res = await physicalTestApi.fetchAthleteResults(athleteId);
-        if (!cancelled) setResults(res.data.data.data || []);
+        const [resultRes, antropometriRes] = await Promise.all([
+          physicalTestApi.fetchAthleteResults(athleteId),
+          physicalTestApi.fetchAthleteAnthropometry(athleteId),
+        ]);
+        if (!cancelled) {
+          setResults(resultRes.data.data.data || []);
+          setAntropometri(antropometriRes.data.data.data || []);
+        }
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -98,12 +105,18 @@ export default function PhysicalTestHistoryPanel({ athleteId }) {
       }
       map.get(uid).rows.push(row);
     }
+    for (const row of antropometri) {
+      const uid = row.uidPeriodeTes;
+      if (!map.has(uid)) {
+        map.set(uid, { uid, periode: row.periode, rows: [] });
+      }
+    }
     return [...map.values()].sort((a, b) =>
       String(b.periode?.tanggalPelaksanaan || '').localeCompare(
         String(a.periode?.tanggalPelaksanaan || ''),
       ),
     );
-  }, [results]);
+  }, [results, antropometri]);
 
   const metrics = useMemo(() => {
     const map = new Map();
@@ -120,6 +133,18 @@ export default function PhysicalTestHistoryPanel({ athleteId }) {
         });
       }
     }
+    map.set('TINGGI_BADAN', {
+      key: 'TINGGI_BADAN',
+      label: 'Tinggi Badan',
+      satuan: 'cm',
+      arah: 'NETRAL',
+    });
+    map.set('BERAT_BADAN', {
+      key: 'BERAT_BADAN',
+      label: 'Berat Badan',
+      satuan: 'kg',
+      arah: 'NETRAL',
+    });
     return map;
   }, [results]);
 
@@ -159,7 +184,21 @@ export default function PhysicalTestHistoryPanel({ athleteId }) {
   const series = useMemo(() => {
     if (!activeMetric) return [];
     return [...periods].reverse().map((item) => {
-      const row = item.rows.find((baris) => metricKeyOf(baris) === activeMetric);
+      let row = item.rows.find((baris) => metricKeyOf(baris) === activeMetric);
+
+      if (!row && (activeMetric === 'TINGGI_BADAN' || activeMetric === 'BERAT_BADAN')) {
+        const data = antropometri.find(
+          (baris) => baris.uidPeriodeTes === item.uid,
+        );
+        const nilaiAntropometri =
+          activeMetric === 'TINGGI_BADAN'
+            ? data?.tinggiBadan
+            : data?.beratBadan;
+        if (nilaiAntropometri !== null && nilaiAntropometri !== undefined) {
+          row = { nilai: nilaiAntropometri, kategori: null, skor: null, usia: null };
+        }
+      }
+
       return {
         periode: item.periode,
         uidPeriodeTes: item.uid,
@@ -167,7 +206,7 @@ export default function PhysicalTestHistoryPanel({ athleteId }) {
         nilai: row && row.nilai !== null ? Number(row.nilai) : null,
       };
     });
-  }, [periods, activeMetric]);
+  }, [periods, activeMetric, antropometri]);
 
   const currentEntry = series.find(
     (item) => item.uidPeriodeTes === selectedPeriodUid,
@@ -326,18 +365,22 @@ export default function PhysicalTestHistoryPanel({ athleteId }) {
                 <p className="mt-1 text-2xl font-extrabold text-ink">
                   {formatNilai(currentRow.nilai, metricInfo?.satuan)}
                 </p>
-                <p className="mt-1 text-xs text-muted">
-                  Skor {currentRow.skor ?? '-'} • Usia {currentRow.usia} tahun
-                </p>
+                {currentRow.usia !== null && currentRow.usia !== undefined && (
+                  <p className="mt-1 text-xs text-muted">
+                    Skor {currentRow.skor ?? '-'} • Usia {currentRow.usia} tahun
+                  </p>
+                )}
               </div>
-              <span
-                className={`rounded-full border px-3 py-1 text-xs font-bold ${
-                  KATEGORI_STYLE[currentRow.kategori] ||
-                  'border-line bg-white text-ink'
-                }`}
-              >
-                {currentRow.kategori}
-              </span>
+              {currentRow.kategori && (
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-bold ${
+                    KATEGORI_STYLE[currentRow.kategori] ||
+                    'border-line bg-white text-ink'
+                  }`}
+                >
+                  {currentRow.kategori}
+                </span>
+              )}
             </div>
 
             <div className="rounded-2xl border border-line bg-white p-5">
@@ -397,11 +440,15 @@ export default function PhysicalTestHistoryPanel({ athleteId }) {
                           Nilai:{' '}
                           <strong className="text-ink">
                             {formatNilai(row.nilai, metricInfo?.satuan)}
-                          </strong>{' '}
-                          •{' '}
-                          <span className="font-semibold text-emerald-700">
-                            {row.kategori}
-                          </span>
+                          </strong>
+                          {row.kategori && (
+                            <>
+                              {' '}•{' '}
+                              <span className="font-semibold text-emerald-700">
+                                {row.kategori}
+                              </span>
+                            </>
+                          )}
                         </p>
                       </div>
                       <span

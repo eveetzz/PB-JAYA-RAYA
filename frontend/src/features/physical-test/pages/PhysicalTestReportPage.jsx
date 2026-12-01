@@ -28,6 +28,7 @@ export default function PhysicalTestReportPage() {
   const [jenisKelamin, setJenisKelamin] = useState('');
   const [athletes, setAthletes] = useState([]);
   const [results, setResults] = useState([]);
+  const [antropometri, setAntropometri] = useState([]);
   const [search, setSearch] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [minAge, setMinAge] = useState('');
@@ -90,13 +91,15 @@ export default function PhysicalTestReportPage() {
       setLoading(true);
       setError('');
       try {
-        const [athleteRes, resultRes] = await Promise.all([
+        const [athleteRes, resultRes, antropometriRes] = await Promise.all([
           physicalTestApi.fetchPeriodAthletes(effectiveUid),
           physicalTestApi.fetchPeriodResults(effectiveUid),
+          physicalTestApi.fetchPeriodAnthropometry(effectiveUid),
         ]);
         if (cancelled) return;
         setAthletes(athleteRes.data.data.data || []);
         setResults(resultRes.data.data.data || []);
+        setAntropometri(antropometriRes.data.data.data || []);
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -124,6 +127,10 @@ export default function PhysicalTestReportPage() {
   }, [results]);
 
   const reportRows = useMemo(() => {
+    const antropometriMap = new Map(
+      antropometri.map((row) => [row.uidAtlet, row]),
+    );
+
     const ambil = (uidAtlet, kode, subKode = '', parameterKey = '') => {
       const row = resultMap.get(`${uidAtlet}|${kode}|${subKode}`);
       if (!row) return EMPTY_CELL;
@@ -143,6 +150,14 @@ export default function PhysicalTestReportPage() {
       namaLengkap: athlete.namaLengkap,
       idPbsi: athlete.idPbsi,
       usia: athlete.usia,
+      tinggiBadan: formatNilai(
+        antropometriMap.get(athlete.uidAtlet)?.tinggiBadan,
+        'cm',
+      ),
+      beratBadan: formatNilai(
+        antropometriMap.get(athlete.uidAtlet)?.beratBadan,
+        'kg',
+      ),
       beep: ambil(athlete.uidAtlet, 'VO2MAX', 'BEEP'),
       yoyo: ambil(athlete.uidAtlet, 'VO2MAX', 'YOYO'),
       cooper: ambil(athlete.uidAtlet, 'VO2MAX', 'COOPER'),
@@ -167,7 +182,7 @@ export default function PhysicalTestReportPage() {
       sprint1: ambil(athlete.uidAtlet, 'SPRINT', '', 'waktu1'),
       sprint2: ambil(athlete.uidAtlet, 'SPRINT', '', 'waktu2'),
     }));
-  }, [athletes, resultMap]);
+  }, [athletes, resultMap, antropometri]);
 
   const filteredRows = reportRows.filter((row) => {
     const teks = `${row.namaLengkap || ''} ${row.idPbsi || ''}`.toLowerCase();
@@ -344,6 +359,8 @@ export default function PhysicalTestReportPage() {
                 <tr>
                   <th rowSpan={2}>Nama Atlet</th>
                   <th rowSpan={2}>Usia</th>
+                  <th rowSpan={2}>Tinggi Badan (cm)</th>
+                  <th rowSpan={2}>Berat Badan (kg)</th>
                   <th colSpan={3}>VO2 Max</th>
                   <th colSpan={2}>Vertical Jump</th>
                   <th rowSpan={2}>Sit Up</th>
@@ -374,6 +391,8 @@ export default function PhysicalTestReportPage() {
                         <span>{row.idPbsi || '-'}</span>
                       </td>
                       <td>{row.usia}</td>
+                      <td>{row.tinggiBadan}</td>
+                      <td>{row.beratBadan}</td>
                       <td>{row.beep}</td>
                       <td>{row.yoyo}</td>
                       <td>{row.cooper}</td>
@@ -391,7 +410,7 @@ export default function PhysicalTestReportPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={15} className="physical-report-empty">
+                    <td colSpan={17} className="physical-report-empty">
                       Tidak ada data laporan yang ditemukan.
                     </td>
                   </tr>
@@ -420,6 +439,13 @@ export default function PhysicalTestReportPage() {
                   </div>
                   <div className="mt-3 space-y-3">
                     {[
+                      {
+                        judul: 'Antropometri',
+                        items: [
+                          ['Tinggi Badan', row.tinggiBadan],
+                          ['Berat Badan', row.beratBadan],
+                        ],
+                      },
                       {
                         judul: 'VO2 Max',
                         items: [

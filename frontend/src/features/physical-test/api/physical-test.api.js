@@ -42,6 +42,10 @@ export const physicalTestApi = {
     api.get(`/physical-test/periods/${uidPeriodeTes}/athletes`, { params }),
   fetchPeriodResults: (uidPeriodeTes, params = {}) =>
     api.get(`/physical-test/periods/${uidPeriodeTes}/results`, { params }),
+  fetchPeriodAnthropometry: (uidPeriodeTes) =>
+    api.get(`/physical-test/periods/${uidPeriodeTes}/anthropometry`),
+  saveAnthropometry: (uidPeriodeTes, payload) =>
+    api.post(`/physical-test/periods/${uidPeriodeTes}/anthropometry`, payload),
   previewResult: (uidPeriodeTes, payload) =>
     api.post(`/physical-test/periods/${uidPeriodeTes}/results/preview`, payload),
   saveResult: (uidPeriodeTes, payload) =>
@@ -52,4 +56,6 @@ export const physicalTestApi = {
   // Riwayat atlet
   fetchAthleteResults: (uidAtlet, params = {}) =>
     api.get(`/physical-test/athletes/${uidAtlet}/results`, { params }),
+  fetchAthleteAnthropometry: (uidAtlet, params = {}) =>
+    api.get(`/physical-test/athletes/${uidAtlet}/anthropometry`, { params }),
 };

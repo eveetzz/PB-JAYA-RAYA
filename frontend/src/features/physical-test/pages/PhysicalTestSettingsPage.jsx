@@ -42,10 +42,11 @@ export default function PhysicalTestSettingsPage() {
       <button
         type="button"
         onClick={() => navigate('/tes-fisik')}
+        aria-label="Kembali ke Tes Fisik"
         className="flex items-center gap-1 self-start text-sm font-semibold text-brand hover:underline"
       >
         <ArrowLeft className="w-4 h-4" />
-        Kembali ke Tes Fisik
+        <span className="hidden sm:inline">Kembali ke Tes Fisik</span>
       </button>
 
       <div>
@@ -64,13 +65,13 @@ export default function PhysicalTestSettingsPage() {
         </div>
       )}
 
-      <div className="flex items-center gap-6 border-b border-line">
+      <div className="grid grid-cols-2 border-b border-line sm:flex sm:gap-6">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${
+            className={`pb-3 text-center text-sm font-semibold border-b-2 transition-colors sm:text-left ${
               activeTab === tab.key
                 ? 'border-brand text-brand'
                 : 'border-transparent text-muted hover:text-brand'

@@ -84,11 +84,11 @@ export default function UserTable({
             </div>
 
             {/* Aksi */}
-            <div className="md:w-[20%] px-2 py-1 md:py-4 flex md:justify-end">
+            <div className="md:w-[20%] px-2 py-2 md:py-4 flex md:justify-end">
               {isBelumAkun ? (
                 <button
                   onClick={() => onCreateAccount(u)}
-                  className="flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+                  className="flex w-full md:w-auto items-center justify-center gap-1 rounded-md border border-brand/40 px-3 py-2 md:border-0 md:px-0 md:py-0 text-sm font-semibold text-brand transition hover:bg-brand/5 md:hover:bg-transparent md:hover:underline"
                 >
                   Buat Akun
                   <ChevronRight className="w-3 h-3" />
@@ -96,7 +96,7 @@ export default function UserTable({
               ) : (
                 <button
                   onClick={() => onDetail(u)}
-                  className="flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+                  className="flex w-full md:w-auto items-center justify-center gap-1 rounded-md border border-brand/40 px-3 py-2 md:border-0 md:px-0 md:py-0 text-sm font-semibold text-brand transition hover:bg-brand/5 md:hover:bg-transparent md:hover:underline"
                 >
                   Detail
                   <ChevronRight className="w-3 h-3" />
