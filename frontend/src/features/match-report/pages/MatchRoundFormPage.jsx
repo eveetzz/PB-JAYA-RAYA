@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Calendar,
@@ -47,7 +47,9 @@ const toNullableNumber = (value) => {
 export default function MatchRoundFormPage() {
   const { athleteId, uidHistori, uidBabak } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const isEdit = Boolean(uidBabak);
+  const originState = location.state || null;
 
   const [report, setReport] = useState(null);
   const [round, setRound] = useState(null);
@@ -65,6 +67,11 @@ export default function MatchRoundFormPage() {
     : athleteId
       ? `/atlet/${athleteId}?tab=pertandingan`
       : detailPath;
+
+  const goBack = () => {
+    if (originState) navigate(backPath, { state: originState });
+    else navigate(backPath);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -316,7 +323,7 @@ export default function MatchRoundFormPage() {
 
       if (isEdit) {
         navigate(detailPath, {
-          state: { notice: 'Babak pertandingan berhasil diperbarui.' },
+          state: { ...originState, notice: 'Babak pertandingan berhasil diperbarui.' },
         });
       } else if (athleteId) {
         navigate(`/atlet/${athleteId}?tab=pertandingan`, {
@@ -324,7 +331,7 @@ export default function MatchRoundFormPage() {
         });
       } else {
         navigate(detailPath, {
-          state: { notice: 'Babak pertandingan berhasil disimpan.' },
+          state: { ...originState, notice: 'Babak pertandingan berhasil disimpan.' },
         });
       }
     } catch (err) {
@@ -355,7 +362,7 @@ export default function MatchRoundFormPage() {
         </div>
         <button
           type="button"
-          onClick={() => navigate(backPath)}
+          onClick={goBack}
           className="mt-4 flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -371,7 +378,7 @@ export default function MatchRoundFormPage() {
       <div className="flex flex-col gap-3">
         <button
           type="button"
-          onClick={() => navigate(backPath)}
+          onClick={goBack}
           className="flex items-center gap-1.5 self-start text-brand font-semibold text-sm hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -590,7 +597,7 @@ export default function MatchRoundFormPage() {
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 border-t border-line pt-5">
             <button
               type="button"
-              onClick={() => navigate(backPath)}
+              onClick={goBack}
               className="rounded-lg border border-brand/40 px-7 py-2.5 text-sm font-bold text-brand transition hover:bg-brand/5"
             >
               Batal

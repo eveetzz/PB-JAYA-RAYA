@@ -60,9 +60,15 @@ export default function MatchReportDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const backPath = athleteId
-    ? `/atlet/${athleteId}?tab=pertandingan`
-    : '/laporan-pertandingan';
+  const fromTournament = location.state?.from === 'tournament';
+  const tournamentUid = location.state?.uidPertandingan;
+  const backPath = fromTournament
+    ? tournamentUid
+      ? `/pertandingan/${tournamentUid}`
+      : '/pertandingan'
+    : athleteId
+      ? `/atlet/${athleteId}?tab=pertandingan`
+      : '/laporan-pertandingan';
 
   useEffect(() => {
     if (!location.state?.notice) return;
@@ -172,7 +178,7 @@ export default function MatchReportDetailPage() {
           className="mt-4 flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
-          Kembali
+          {fromTournament ? 'Kembali ke Turnamen' : 'Kembali'}
         </button>
       </div>
     );
@@ -194,7 +200,7 @@ export default function MatchReportDetailPage() {
           className="flex items-center gap-1.5 self-start text-sm font-semibold text-ink transition hover:text-brand"
         >
           <ArrowLeft className="h-4 w-4" />
-          Kembali
+          {fromTournament ? 'Kembali ke Turnamen' : 'Kembali'}
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -217,6 +223,14 @@ export default function MatchReportDetailPage() {
                   athleteId
                     ? `/atlet/${athleteId}/laporan/${uidHistori}/babak/${activeRound.uidBabak}/edit`
                     : `/laporan-pertandingan/${uidHistori}/babak/${activeRound.uidBabak}/edit`,
+                  {
+                    state: fromTournament
+                      ? {
+                          from: 'tournament',
+                          uidPertandingan: tournamentUid,
+                        }
+                      : undefined,
+                  },
                 )
               }
               className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-ink shadow-2xs transition hover:border-ink/30 hover:bg-surface/60"
@@ -234,6 +248,14 @@ export default function MatchReportDetailPage() {
                   athleteId
                     ? `/atlet/${athleteId}/laporan/${uidHistori}/babak/tambah`
                     : `/laporan-pertandingan/${uidHistori}/babak/tambah`,
+                  {
+                    state: fromTournament
+                      ? {
+                          from: 'tournament',
+                          uidPertandingan: tournamentUid,
+                        }
+                      : undefined,
+                  },
                 )
               }
               className="flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-ink/90"
@@ -408,6 +430,14 @@ export default function MatchReportDetailPage() {
                   athleteId
                     ? `/atlet/${athleteId}/laporan/${uidHistori}/babak/tambah`
                     : `/laporan-pertandingan/${uidHistori}/babak/tambah`,
+                  {
+                    state: fromTournament
+                      ? {
+                          from: 'tournament',
+                          uidPertandingan: tournamentUid,
+                        }
+                      : undefined,
+                  },
                 )
               }
               className="mt-1 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-dark"

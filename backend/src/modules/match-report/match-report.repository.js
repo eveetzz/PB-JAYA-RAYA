@@ -84,6 +84,7 @@ export const findReportByUid = async (uidHistori) => {
 
 const buildReportWhere = ({
   athleteId,
+  uidPertandingan,
   search,
   sektor,
   kelompokUsia,
@@ -93,6 +94,10 @@ const buildReportWhere = ({
 
   if (athleteId) {
     and.push(participantFilter(athleteId));
+  }
+
+  if (uidPertandingan) {
+    and.push({ uidPertandingan });
   }
 
   if (search) {
@@ -163,6 +168,7 @@ const buildReportWhere = ({
 export const getReports = async (query = {}, athleteId = null) => {
   const {
     search,
+    uidPertandingan,
     sektor,
     kelompokUsia,
     level,
@@ -174,6 +180,7 @@ export const getReports = async (query = {}, athleteId = null) => {
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 6));
   const where = buildReportWhere({
     athleteId,
+    uidPertandingan,
     search,
     sektor,
     kelompokUsia,

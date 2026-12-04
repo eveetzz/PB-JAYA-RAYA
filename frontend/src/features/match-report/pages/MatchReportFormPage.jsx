@@ -23,15 +23,17 @@ const controlClass =
   'w-full h-11 px-3.5 text-sm bg-surface/50 border border-brand/25 rounded-lg text-ink placeholder:text-muted/70 transition focus:bg-white focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-surface disabled:text-muted';
 
 export default function MatchReportFormPage() {
-  const { athleteId } = useParams();
+  const { athleteId, uidPertandingan } = useParams();
   const navigate = useNavigate();
+  const isTournamentFlow = Boolean(uidPertandingan);
 
   const [athlete, setAthlete] = useState(null);
   const [competitions, setCompetitions] = useState([]);
   const [athletes, setAthletes] = useState([]);
 
   const [form, setForm] = useState({
-    uidPertandingan: '',
+    uidPertandingan: uidPertandingan || '',
+    uidAtlet: athleteId || '',
     sektor: '',
     uidPartnerAtlet: '',
   });
@@ -48,15 +50,20 @@ export default function MatchReportFormPage() {
       setError('');
       try {
         const [athleteRes, competitionRes, athleteListRes] = await Promise.all([
-          athleteApi.fetchAthleteById(athleteId),
+          athleteId
+            ? athleteApi.fetchAthleteById(athleteId)
+            : Promise.resolve(null),
           competitionApi.fetchCompetitions({ status: 'semua', limit: 100 }),
           athleteApi.fetchAthletes({ status: 'Aktif', limit: 100, page: 1 }),
         ]);
         if (cancelled) return;
 
-        setAthlete(athleteRes.data.data);
+        setAthlete(athleteRes?.data?.data || null);
         setCompetitions(competitionRes.data.data?.data || []);
         setAthletes(athleteListRes.data.data?.data || []);
+        if (uidPertandingan) {
+          setForm((prev) => ({ ...prev, uidPertandingan }));
+        }
       } catch (err) {
         if (cancelled) return;
         setError(
@@ -70,28 +77,31 @@ export default function MatchReportFormPage() {
     return () => {
       cancelled = true;
     };
-  }, [athleteId]);
+  }, [athleteId, uidPertandingan]);
 
+  const selectedAthlete = isTournamentFlow
+    ? athletes.find((item) => item.uidAtlet === form.uidAtlet) || null
+    : athlete;
   const sectorMeta = getSectorMeta(form.sektor);
   const doubles = isDoublesSector(form.sektor);
 
   // Pasangan disaring menurut jenis kelamin sektor. Ganda campuran wajib
   // berpasangan putra-putri; ganda putra/putri wajib sesama jenis.
   const partnerOptions = useMemo(() => {
-    if (!athlete || !sectorMeta || !doubles) return [];
+    if (!selectedAthlete || !sectorMeta || !doubles) return [];
 
     return athletes.filter((item) => {
-      if (item.uidAtlet === athlete.uidAtlet) return false;
+      if (item.uidAtlet === selectedAthlete.uidAtlet) return false;
       if (item.statusAtlet !== 'Aktif') return false;
 
       if (sectorMeta.gender === 'Campuran') {
-        return item.jenisKelamin !== athlete.jenisKelamin;
+        return item.jenisKelamin !== selectedAthlete.jenisKelamin;
       }
       if (sectorMeta.gender === 'Putra') return item.jenisKelamin === 'L';
       if (sectorMeta.gender === 'Putri') return item.jenisKelamin === 'P';
       return true;
     });
-  }, [athletes, athlete, sectorMeta, doubles]);
+  }, [athletes, selectedAthlete, sectorMeta, doubles]);
 
   const handleChange = (field, value) => {
     setForm((prev) => {
@@ -107,6 +117,10 @@ export default function MatchReportFormPage() {
     event.preventDefault();
     setError('');
 
+    if (isTournamentFlow && !form.uidAtlet) {
+      setError('Pilih atlet terlebih dahulu.');
+      return;
+    }
     if (!form.uidPertandingan) {
       setError('Pilih pertandingan terlebih dahulu.');
       return;
@@ -122,14 +136,21 @@ export default function MatchReportFormPage() {
 
     setSaving(true);
     try {
-      await matchReportApi.createReport(athleteId, {
+      const targetAthleteId = isTournamentFlow ? form.uidAtlet : athleteId;
+      const res = await matchReportApi.createReport(targetAthleteId, {
         uidPertandingan: form.uidPertandingan,
         sektor: form.sektor,
         uidPartnerAtlet: form.uidPartnerAtlet || null,
       });
-      navigate(`/atlet/${athleteId}?tab=pertandingan`, {
-        state: { notice: 'Laporan pertandingan berhasil dibuat.' },
-      });
+
+      const notice = 'Laporan pertandingan berhasil dibuat.';
+      if (isTournamentFlow) {
+        navigate(`/laporan-pertandingan/${res.data.data?.uidHistori}`, {
+          state: { notice, from: 'tournament' },
+        });
+      } else {
+        navigate(`/atlet/${athleteId}?tab=pertandingan`, { state: { notice } });
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -156,18 +177,28 @@ export default function MatchReportFormPage() {
       <div className="flex flex-col gap-3">
         <button
           type="button"
-          onClick={() => navigate(`/atlet/${athleteId}?tab=pertandingan`)}
+          onClick={() =>
+            navigate(
+              isTournamentFlow
+                ? '/pertandingan'
+                : `/atlet/${athleteId}?tab=pertandingan`,
+            )
+          }
           className="flex items-center gap-1.5 self-start text-brand font-semibold text-sm hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
-          Kembali ke Riwayat Pertandingan
+          {isTournamentFlow
+            ? 'Kembali ke Daftar Turnamen'
+            : 'Kembali ke Riwayat Pertandingan'}
         </button>
         <div>
           <h1 className="text-2xl md:text-[32px] font-bold tracking-tight leading-tight text-ink">
             Tambah Laporan Pertandingan
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Pilih turnamen dan sektor. Kelompok usia mengikuti sektor secara otomatis.
+            {isTournamentFlow
+              ? 'Pilih atlet dan sektor. Kelompok usia mengikuti sektor secara otomatis.'
+              : 'Pilih turnamen dan sektor. Kelompok usia mengikuti sektor secara otomatis.'}
           </p>
         </div>
       </div>
@@ -191,6 +222,7 @@ export default function MatchReportFormPage() {
               <select
                 value={form.uidPertandingan}
                 onChange={(e) => handleChange('uidPertandingan', e.target.value)}
+                disabled={isTournamentFlow}
                 className={controlClass}
               >
                 <option value="">Pilih pertandingan...</option>
@@ -209,6 +241,23 @@ export default function MatchReportFormPage() {
                 ))}
               </select>
             </Field>
+
+            {isTournamentFlow && (
+              <Field label="Nama Atlet" required>
+                <select
+                  value={form.uidAtlet}
+                  onChange={(e) => handleChange('uidAtlet', e.target.value)}
+                  className={controlClass}
+                >
+                  <option value="">Pilih atlet...</option>
+                  {athletes.map((item) => (
+                    <option key={item.uidAtlet} value={item.uidAtlet}>
+                      {item.namaLengkap} - {item.idPbsi || '-'}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
           </section>
 
           {/* SECTION 2: Kategori & Sektor */}
@@ -276,7 +325,13 @@ export default function MatchReportFormPage() {
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 border-t border-line pt-5">
             <button
               type="button"
-              onClick={() => navigate(`/atlet/${athleteId}?tab=pertandingan`)}
+              onClick={() =>
+                navigate(
+                  isTournamentFlow
+                    ? '/pertandingan'
+                    : `/atlet/${athleteId}?tab=pertandingan`,
+                )
+              }
               className="rounded-lg border border-brand/40 px-7 py-2.5 text-sm font-bold text-brand transition hover:bg-brand/5"
             >
               Batal
@@ -297,19 +352,19 @@ export default function MatchReportFormPage() {
           <SectionHeader icon={UserCheck} title="Data Atlet" />
 
           <div className="flex flex-col divide-y divide-line">
-            <InfoRow label="Nama" value={athlete?.namaLengkap} />
-            <InfoRow label="ID PBSI" value={athlete?.idPbsi} />
+            <InfoRow label="Nama" value={selectedAthlete?.namaLengkap} />
+            <InfoRow label="ID PBSI" value={selectedAthlete?.idPbsi} />
             <InfoRow
               label="Jenis Kelamin"
               value={
-                athlete?.jenisKelamin === 'L'
+                selectedAthlete?.jenisKelamin === 'L'
                   ? 'Laki-laki'
-                  : athlete?.jenisKelamin === 'P'
+                  : selectedAthlete?.jenisKelamin === 'P'
                     ? 'Perempuan'
                     : '-'
               }
             />
-            <InfoRow label="Klub" value={athlete?.klubSaatIni} />
+            <InfoRow label="Klub" value={selectedAthlete?.klubSaatIni} />
           </div>
 
           <div className="flex gap-2.5 rounded-xl border border-brand/15 bg-surface/70 p-3.5 text-xs leading-relaxed text-muted">

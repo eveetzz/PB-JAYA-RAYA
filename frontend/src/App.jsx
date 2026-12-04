@@ -17,6 +17,7 @@ import CompetitionListPage from './features/competition/pages/CompetitionListPag
 import MatchReportListPage from './features/match-report/pages/MatchReportListPage';
 import MatchReportDetailPage from './features/match-report/pages/MatchReportDetailPage';
 import MatchReportFormPage from './features/match-report/pages/MatchReportFormPage';
+import TournamentReportListPage from './features/match-report/pages/TournamentReportListPage';
 import MatchRoundFormPage from './features/match-report/pages/MatchRoundFormPage';
 import EventReportListPage from './features/event-report/pages/EventReportListPage';
 import EventReportEditorPage from './features/event-report/pages/EventReportEditorPage';
@@ -161,6 +162,26 @@ function App() {
                   allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
                 >
                   <CompetitionListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pertandingan/:uidPertandingan"
+              element={
+                <ProtectedRoute
+                  allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
+                >
+                  <TournamentReportListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pertandingan/:uidPertandingan/laporan/tambah"
+              element={
+                <ProtectedRoute
+                  allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
+                >
+                  <MatchReportFormPage />
                 </ProtectedRoute>
               }
             />

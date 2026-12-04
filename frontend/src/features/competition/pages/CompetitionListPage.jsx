@@ -461,9 +461,28 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
   const canPrint = competition.status !== 'Akan Datang';
   const levelTheme = getLevelTheme(competition.levelPertandingan);
 
+  const openReports = () => {
+    if (canManage) return;
+    navigate(`/pertandingan/${competition.uidPertandingan}`, {
+      state: { competition },
+    });
+  };
+
+  const handleCardKeyDown = (event) => {
+    if (canManage) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openReports();
+    }
+  };
+
   return (
     <article
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 ${levelTheme.hoverBorder} hover:shadow-md`}
+      role={canManage ? undefined : 'button'}
+      tabIndex={canManage ? undefined : 0}
+      onClick={canManage ? undefined : openReports}
+      onKeyDown={canManage ? undefined : handleCardKeyDown}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 ${levelTheme.hoverBorder} hover:shadow-md ${canManage ? '' : 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/20'}`}
     >
       {/* Aksen garis vertikal klub di sisi kiri */}
       <div
@@ -517,25 +536,23 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
       </div>
 
       {/* ZONA 3: Footer Action Panel (Murni Aksi) */}
-      <div className="flex items-center justify-between gap-2 rounded-xl bg-surface/70 px-3 py-2">
-        {canPrint ? (
-          <button
-            type="button"
-            onClick={() =>
-              navigate(`/laporan-kegiatan/${competition.uidPertandingan}`)
-            }
-            className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-dark"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Cetak Laporan
-          </button>
-        ) : (
-          <span className="px-1 text-[11px] font-medium text-muted">
-           
-          </span>
-        )}
+      {canManage && (
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-surface/70 px-3 py-2">
+          {canPrint ? (
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/laporan-kegiatan/${competition.uidPertandingan}`)
+              }
+              className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-dark"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Cetak Laporan
+            </button>
+          ) : (
+            <span className="px-1 text-[11px] font-medium text-muted" />
+          )}
 
-        {canManage ? (
           <div className="ml-auto flex items-center gap-1.5">
             <button
               type="button"
@@ -555,12 +572,8 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
-        ) : (
-          <span className="ml-auto px-1 text-[11px] text-muted">
-            Hanya lihat
-          </span>
-        )}
-      </div>
+        </div>
+      )}
     </article>
   );
 }

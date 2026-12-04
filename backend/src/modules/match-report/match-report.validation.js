@@ -23,6 +23,7 @@ export const createReportSchema = Joi.object({
 
 export const reportListSchema = Joi.object({
   search: Joi.string().trim().allow(""),
+  uidPertandingan: Joi.string(),
   sektor: Joi.string().valid(...SECTOR_VALUES),
   kelompokUsia: Joi.string().valid("U13", "U15", "U17", "U19", "Dewasa"),
   level: Joi.string().valid("Nasional", "Internasional"),
