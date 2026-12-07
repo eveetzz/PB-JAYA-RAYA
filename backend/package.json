@@ -6,6 +6,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon src/server.js",
+    "db:up": "docker compose -f ../docker-compose.yml up -d",
+    "db:down": "docker compose -f ../docker-compose.yml down",
+    "db:ps": "docker compose -f ../docker-compose.yml ps",
+    "db:studio": "prisma studio",
     "seed:sektor": "node src/seed/seedSektor.js",
     "seed:tes-fisik": "node src/seed/seedPhysicalTest.js",
     "seed:revisi-tes-fisik": "node src/seed/revisiAggregasiTesFisik.js"
@@ -16,8 +20,8 @@
   "type": "module",
   "dependencies": {
     "@getbrevo/brevo": "^6.0.2",
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.10.0",
     "cookie-parser": "^1.4.7",
@@ -29,8 +33,8 @@
     "joi": "^18.2.3",
     "jou": "^0.0.0",
     "jsonwebtoken": "^9.0.3",
+    "mariadb": "^3.5.5",
     "multer": "^2.2.0",
-    "pg": "^8.22.0",
     "resend": "^6.18.0"
   },
   "devDependencies": {
