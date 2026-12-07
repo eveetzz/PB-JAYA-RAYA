@@ -22,7 +22,11 @@ export const fetchCoachesController = async (req, res, next) => {
 export const fetchCoachByIdController = async (req, res, next) => {
   try {
     // Role Pelatih hanya boleh melihat detail miliknya sendiri.
-    if (req.user.role === "Pelatih" && req.user.uidPelatih !== req.params.id) {
+    // Role Atlet tidak punya menu pelatih/official, jadi ditolak total.
+    if (
+      req.user.role === "Atlet" ||
+      (req.user.role === "Pelatih" && req.user.uidPelatih !== req.params.id)
+    ) {
       throw appError("Hak akses tidak tersedia untuk role ini", 403);
     }
 

@@ -15,7 +15,15 @@ const api = axios.create({
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // 401 umumnya berarti sesi invalid, tapi /auth/change-password memakai
+    // 401 untuk "Password lama salah". Itu bukan sesi expired, jadi jangan
+    // redirect — form perlu menampilkan pesan error tersebut.
+    const isWrongCurrentPassword =
+      error.response?.status === 401 &&
+      error.config?.url?.includes("/auth/change-password") &&
+      error.response?.data?.message === "Password lama salah";
+
+    if (error.response?.status === 401 && !isWrongCurrentPassword) {
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";
       }

@@ -188,7 +188,7 @@ export default function MatchReportFormPage() {
         >
           <ArrowLeft className="w-4 h-4" />
           {isTournamentFlow
-            ? 'Kembali ke Daftar Turnamen'
+            ? 'Kembali ke Turnamen'
             : 'Kembali ke Riwayat Pertandingan'}
         </button>
         <div>

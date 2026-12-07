@@ -244,7 +244,7 @@ export default function CompetitionListPage() {
 
         <div>
           <h1 className="text-2xl md:text-[32px] font-bold leading-tight text-ink">
-            Daftar Turnamen
+            Turnamen
           </h1>
           <p className="text-sm md:text-base text-muted">
             Kelola master turnamen

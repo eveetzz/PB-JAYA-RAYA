@@ -94,7 +94,7 @@ export default function MatchReportListPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl md:text-[32px] font-bold leading-tight text-ink">
-              Laporan Seluruh Pertandingan
+              Laporan Hasil Pertandingan
             </h1>
             <p className="text-sm md:text-base text-muted">
               Seluruh laporan yang tercatat, termasuk laporan pasangan ganda.

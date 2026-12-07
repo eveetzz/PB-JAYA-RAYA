@@ -15,6 +15,7 @@ import competitionRoutes from "./modules/competition/competition.routes.js";
 import matchReportRoutes from "./modules/match-report/match-report.routes.js";
 import eventReportRoutes from "./modules/event-report/event-report.routes.js";
 import physicalTestRoutes from "./modules/physical-test/physical-test.routes.js";
+import rankingRoutes from "./modules/ranking/ranking.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 
 dotenv.config();
@@ -50,6 +51,7 @@ app.use("/competition", competitionRoutes);
 app.use("/match-report", matchReportRoutes);
 app.use("/event-report", eventReportRoutes);
 app.use("/physical-test", physicalTestRoutes);
+app.use("/ranking", rankingRoutes);
 
 // error handler
 app.use(errorHandler);

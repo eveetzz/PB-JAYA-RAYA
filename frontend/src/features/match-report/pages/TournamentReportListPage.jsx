@@ -142,7 +142,7 @@ export default function TournamentReportListPage() {
         className="flex items-center gap-1.5 self-start text-sm font-semibold text-ink transition hover:text-brand"
       >
         <ArrowLeft className="h-4 w-4" />
-        Kembali ke Daftar Turnamen
+        Kembali ke Turnamen
       </button>
 
       <header

@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { toDateOnlyString } from "../../utils/matchDate.js";
 import { createOfficialSchema } from "./official.validation.js";
 
 export const OFFICIAL_EXCEL_COLUMNS = [
@@ -25,7 +26,7 @@ const SAMPLE_ROW = {
   namaLengkap: "Contoh Nama Official",
   nomorTelp: "081234567890",
   tempatLahir: "Jakarta",
-  tanggalLahir: "1990-01-15",
+  tanggalLahir: "15-01-1990",
   jenisKelamin: "L",
   statusOfficial: "Aktif",
 };
@@ -63,7 +64,7 @@ const parseDate = (value) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-const toIsoDate = (date) => (date ? date.toISOString().slice(0, 10) : null);
+const toIsoDate = (date) => (date ? toDateOnlyString(date) : null);
 
 const getCellValue = (cell) => {
   if (!cell) return null;
@@ -214,7 +215,7 @@ export const generateOfficialTemplate = async () => {
   guide.getCell("A4").value =
     "Kolom opsional: statusOfficial (Aktif/Nonaktif, default Aktif).";
   guide.getCell("A5").value =
-    "Format tanggal: YYYY-MM-DD (contoh 1990-01-15).";
+    "Format tanggal lahir: dd-mm-yyyy (contoh 15-01-1990). Format YYYY-MM-DD dan dd/mm/yyyy juga diterima.";
   guide.getCell("A6").value = "jenisKelamin: L atau P.";
   guide.getCell("A7").value =
     "Hapus baris contoh di sheet Data Official sebelum melakukan import.";

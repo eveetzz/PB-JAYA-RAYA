@@ -433,7 +433,7 @@ export default function EventReportEditorPage() {
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
           <div>
             <h1 className="text-2xl font-bold leading-tight text-ink md:text-[32px]">
-              Laporan Hasil Pertandingan
+              Laporan Pertandingan
             </h1>
             <p className="text-sm text-muted">
               Lengkapi data laporan hasil kejuaraan secara menyeluruh.

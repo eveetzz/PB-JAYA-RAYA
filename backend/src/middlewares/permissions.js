@@ -22,6 +22,13 @@ export const PERMISSIONS = {
   "admin:user:manage": { role: ["Admin"] },
   "admin:user:assign-roles": { role: ["Admin", "Manajemen"] },
 
+  // Daftar gabungan Pelatih/Official. `jenis` wajib ada agar role Pelatih
+  // lolos pemeriksaan authorize() (lihat auth.middleware.js).
+  "pelatih-official:read": {
+    role: ["Admin", "Manajemen", "Pelatih", "Official"],
+    jenis: ["pelatih_teknik", "pelatih_fisik"],
+  },
+
   // --- COMPETITION & MATCH REPORT ---
   // `jenis` wajib diisi agar role Pelatih tetap lolos pemeriksaan authorize().
   "competition:read": {
@@ -54,4 +61,15 @@ export const PERMISSIONS = {
   },
   "physical-test:standard:manage": { role: ["Admin", "Manajemen"] },
   "physical-test:period:manage": { role: ["Admin", "Manajemen"] },
+
+  // --- RANKING ---
+  "ranking:read": {
+    role: ["Admin", "Manajemen", "Pelatih", "Official", "Atlet"],
+    jenis: ["pelatih_teknik", "pelatih_fisik"],
+  },
+  "ranking:input": {
+    role: ["Admin", "Manajemen", "Pelatih", "Official"],
+    jenis: ["pelatih_teknik", "pelatih_fisik"],
+  },
+  "admin:ranking:manage": { role: ["Admin", "Manajemen"] },
 };

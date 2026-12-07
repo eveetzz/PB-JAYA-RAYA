@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { toDateOnlyString } from "../../utils/matchDate.js";
 import { createCoachSchema } from "./coach.validation.js";
 
 export const COACH_EXCEL_COLUMNS = [
@@ -27,7 +28,7 @@ const SAMPLE_ROW = {
   nik: "3201234567890001",
   namaLengkap: "Contoh Nama Pelatih",
   jenisKelamin: "L",
-  tanggalLahir: "1985-06-15",
+  tanggalLahir: "15-06-1985",
   tahunBergabung: 2012,
   kewarganegaraan: "Indonesia",
   statusPelatih: "Aktif",
@@ -69,7 +70,8 @@ const parseDate = (value) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-const toIsoDate = (date) => (date ? date.toISOString().slice(0, 10) : null);
+// Pakai komponen tanggal Asia/Jakarta agar dd-mm-yyyy tidak bergeser sehari.
+const toIsoDate = (date) => (date ? toDateOnlyString(date) : null);
 
 const getCellValue = (cell) => {
   if (!cell) return null;
@@ -261,7 +263,7 @@ export const generateCoachTemplate = async () => {
   guide.getCell("A4").value =
     "Kolom opsional: kewarganegaraan, statusPelatih, pernahMelatihSebelumnya, klubNegaraSebelumnya.";
   guide.getCell("A5").value =
-    "Format tanggal: YYYY-MM-DD (contoh 1985-06-15).";
+    "Format tanggal lahir: dd-mm-yyyy (contoh 15-06-1985). Format YYYY-MM-DD dan dd/mm/yyyy juga diterima.";
   guide.getCell("A6").value = "jenisKelamin: L atau P.";
   guide.getCell("A7").value =
     "statusPelatih: Aktif atau Nonaktif (default Aktif).";

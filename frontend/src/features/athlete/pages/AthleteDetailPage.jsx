@@ -4,15 +4,17 @@ import { ArrowLeft, Loader2, Pencil } from "lucide-react";
 import AthleteProfileSummary from "../components/AthleteProfileSummary";
 import MatchHistoryPanel from "../../match-report/components/MatchHistoryPanel";
 import PhysicalTestHistoryPanel from "../../physical-test/components/PhysicalTestHistoryPanel";
+import AthleteRankingPanel from "../../ranking/components/AthleteRankingPanel";
 import { athleteApi } from "../api/athlete.api";
 import { resolveFileUrl } from "../constants";
+import { ROLES } from "../../../constants/role";
 import { useAuth } from "../../../context/AuthContext";
 
 const TABS = [
   { key: "biodata", label: "Biodata", enabled: true },
   { key: "pertandingan", label: "Lap Pertandingan", enabled: true },
   { key: "tes-fisik", label: "Hasil Tes Fisik", enabled: true },
-  { key: "ranking", label: "Ranking", enabled: false },
+  { key: "ranking", label: "Ranking", enabled: true },
 ];
 
 export default function AthleteDetailPage() {
@@ -21,10 +23,27 @@ export default function AthleteDetailPage() {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const role = user?.role;
-  const canManage = role === "Admin" || role === "Manajemen";
+  const canManage = role === ROLES.ADMIN || role === ROLES.MANAJEMEN;
+
+  // Saat halaman dibuka dari klasemen ranking, tombol kembali memakai
+  // filter yang sama agar konteks tidak hilang.
+  const fromRanking = searchParams.get("from") === "ranking";
+  const rankingFilter = new URLSearchParams();
+  for (const key of ["kategori", "sektor", "usia"]) {
+    const value = searchParams.get(key);
+    if (value) rankingFilter.set(key, value);
+  }
+  const rankingQuery = rankingFilter.toString();
+  const rankingBackPath = rankingQuery ? `/ranking?${rankingQuery}` : '/ranking';
+
   // Role Atlet hanya melihat profil sendiri; "Kembali" diarahkan ke dashboard
   // agar tidak masuk loop: list -> redirect detail -> list.
-  const backPath = role === "Atlet" ? "/dashboard" : "/atlet";
+  const backPath = fromRanking
+    ? rankingBackPath
+    : role === "Atlet"
+      ? "/dashboard"
+      : "/atlet";
+  const backLabel = fromRanking ? "Kembali ke Ranking" : "Kembali";
 
   const [athlete, setAthlete] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -34,7 +53,9 @@ export default function AthleteDetailPage() {
       ? "pertandingan"
       : searchParams.get("tab") === "tes-fisik"
         ? "tes-fisik"
-        : "biodata",
+        : searchParams.get("tab") === "ranking"
+          ? "ranking"
+          : "biodata",
   );
 
   useEffect(() => {
@@ -81,7 +102,7 @@ export default function AthleteDetailPage() {
           className="mt-4 flex items-center gap-1 text-brand font-semibold text-sm hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
-          Kembali ke Data Atlet
+          {fromRanking ? "Kembali ke Ranking" : "Kembali ke Data Atlet"}
         </button>
       </div>
     );
@@ -106,7 +127,7 @@ export default function AthleteDetailPage() {
           className="flex items-center gap-1 self-start text-brand font-semibold text-sm hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
-          Kembali
+          {backLabel}
         </button>
 
         <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4">
@@ -179,6 +200,10 @@ export default function AthleteDetailPage() {
 
       {activeTab === "tes-fisik" && (
         <PhysicalTestHistoryPanel athleteId={athlete.uidAtlet} />
+      )}
+
+      {activeTab === "ranking" && (
+        <AthleteRankingPanel athleteId={athlete.uidAtlet} />
       )}
     </div>
   );

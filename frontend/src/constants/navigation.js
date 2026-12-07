@@ -30,7 +30,7 @@ export const NAV_SECTIONS = [
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.ATLET, ROLES.PELATIH, ROLES.OFFICIAL],
       },
       {
-        label: 'Data Pelatih/Official',
+        label: 'Data Pelatih & Official',
         path: '/pelatih-official',
         icon: UserCog,
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.PELATIH, ROLES.OFFICIAL],
@@ -48,13 +48,13 @@ export const NAV_SECTIONS = [
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.PELATIH, ROLES.OFFICIAL],
       },
       {
-        label: 'Daftar Turnamen',
+        label: 'Turnamen',
         path: '/pertandingan',
         icon: Swords,
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.PELATIH, ROLES.OFFICIAL],
       },
       {
-        label: 'Laporan Seluruh Pertandingan',
+        label: 'Laporan Pertandingan',
         path: '/laporan-kegiatan',
         icon: FileBarChart,
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.PELATIH, ROLES.OFFICIAL],

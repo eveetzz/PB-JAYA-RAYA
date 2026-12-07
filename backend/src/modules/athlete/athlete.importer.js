@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { toDateOnlyString } from "../../utils/matchDate.js";
 import { createAtletSchema } from "./athlete.validation.js";
 
 // Kolom template import Excel. Urutan ini juga dipakai saat generate template.
@@ -39,7 +40,7 @@ const SAMPLE_ROW = {
   namaLengkap: "Contoh Nama Atlet",
   namaIbu: "Contoh Nama Ibu",
   tempatLahir: "Jakarta",
-  tanggalLahir: "2005-01-31",
+  tanggalLahir: "31-01-2005",
   alamat: "Jl. Contoh No. 1",
   jenisKelamin: "L",
   peganganRaket: "Kanan",
@@ -88,10 +89,9 @@ const parseDate = (value) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-const toIsoDate = (date) => {
-  if (!date) return null;
-  return date.toISOString().slice(0, 10);
-};
+// Pakai komponen tanggal Asia/Jakarta agar dd-mm-yyyy tidak bergeser sehari
+// saat diubah ke ISO (local midnight UTC+7 = hari sebelumnya di UTC).
+const toIsoDate = (date) => (date ? toDateOnlyString(date) : null);
 
 // Tahun bergabung: terima angka tahun (2020), string 4 digit, tanggal penuh
 // lama (2020-01-01 / 01-01-2020), atau serial number Excel. Kembalikan number
@@ -275,7 +275,7 @@ export const generateAthleteTemplate = async () => {
   guide.getCell("A4").value =
     "Kolom opsional: asalKlubSebelumnya, gabungSatelitPada, gabungJayaRayaPada.";
   guide.getCell("A5").value =
-    "Format tanggal lahir: YYYY-MM-DD (contoh 2005-01-31).";
+    "Format tanggal lahir: dd-mm-yyyy (contoh 31-01-2005). Format YYYY-MM-DD dan dd/mm/yyyy juga diterima.";
   guide.getCell("A6").value =
     "jenisKelamin: L atau P. peganganRaket: Kanan atau Kiri.";
   guide.getCell("A7").value =

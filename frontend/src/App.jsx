@@ -26,6 +26,8 @@ import PhysicalTestPage from './features/physical-test/pages/PhysicalTestPage';
 import PhysicalTestDetailPage from './features/physical-test/pages/PhysicalTestDetailPage';
 import PhysicalTestSettingsPage from './features/physical-test/pages/PhysicalTestSettingsPage';
 import PhysicalTestReportPage from './features/physical-test/pages/PhysicalTestReportPage';
+import RankingPage from './features/ranking/pages/RankingPage';
+import RankingFormPage from './features/ranking/pages/RankingFormPage';
 import SettingsPage from './features/settings/pages/SettingsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -108,7 +110,13 @@ function App() {
             />
             <Route
               path="/pelatih-official"
-              element={<CoachOfficialListPage />}
+              element={
+                <ProtectedRoute
+                  allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
+                >
+                  <CoachOfficialListPage />
+                </ProtectedRoute>
+              }
             />
             <Route
               path="/pelatih-official/tambah/pelatih"
@@ -274,6 +282,25 @@ function App() {
                   allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
                 >
                   <MatchRoundFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/ranking" element={<RankingPage />} />
+            <Route
+              path="/ranking/tambah"
+              element={
+                <ProtectedRoute
+                  allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
+                >
+                  <RankingFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/ranking/:uidRanking/edit"
+              element={
+                <ProtectedRoute allowedRoles={['Admin', 'Manajemen']}>
+                  <RankingFormPage />
                 </ProtectedRoute>
               }
             />

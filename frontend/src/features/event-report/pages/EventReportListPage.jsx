@@ -111,7 +111,7 @@ export default function EventReportListPage() {
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <h1 className="text-2xl font-bold leading-tight text-ink md:text-[32px]">
-              Laporan Seluruh Pertandingan
+              Laporan Pertandingan
             </h1>
             <p className="text-sm text-muted md:text-base">
               Pilih pertandingan untuk melengkapi petugas dan kesimpulan.

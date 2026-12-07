@@ -114,7 +114,7 @@ export default function EventReportPrintPage() {
             {data.meta.namaPertandingan}
           </p>
           <p className="text-[11px] text-muted">
-            Laporan seluruh pertandingan
+            Laporan Pertandingan
           </p>
         </div>
 
