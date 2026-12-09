@@ -151,24 +151,24 @@ export default function MatchReportListPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-base font-bold text-ink">
-                      {report.pertandingan?.namaPertandingan || 'Pertandingan'}
+                      {report.turnamen?.namaTurnamen || 'Pertandingan'}
                     </p>
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
                       <MapPin className="w-3.5 h-3.5" />
                       <span className="truncate">
-                        {report.pertandingan?.lokasiPertandingan || '-'}
+                        {report.turnamen?.lokasiTurnamen || '-'}
                       </span>
                     </p>
                   </div>
                   <span className="flex-shrink-0 rounded bg-brand-light px-2.5 py-1 text-[11px] font-bold text-brand">
-                    {report.pertandingan?.levelPertandingan || '-'}
+                    {report.turnamen?.levelTurnamen || '-'}
                   </span>
                 </div>
 
                 <p className="text-xs text-muted">
                   {formatDateRange(
-                    report.pertandingan?.tanggalMulai,
-                    report.pertandingan?.tanggalBerakhir,
+                    report.turnamen?.tanggalMulai,
+                    report.turnamen?.tanggalBerakhir,
                   )}
                 </p>
 

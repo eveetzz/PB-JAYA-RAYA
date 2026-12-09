@@ -22,20 +22,20 @@ router.get(
 );
 
 router.get(
-  "/:uidPertandingan/petugas-options",
+  "/:uidTurnamen/petugas-options",
   protect("event-report:manage"),
   fetchPetugasOptionsController,
 );
 
 router.put(
-  "/:uidPertandingan",
+  "/:uidTurnamen",
   protect("event-report:manage"),
   validate(saveReportSchema),
   saveEventReportController,
 );
 
 router.get(
-  "/:uidPertandingan",
+  "/:uidTurnamen",
   protect("event-report:read"),
   fetchEventReportController,
 );

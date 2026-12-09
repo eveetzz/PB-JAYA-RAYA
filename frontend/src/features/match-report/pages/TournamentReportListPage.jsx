@@ -27,7 +27,7 @@ import {
 const PAGE_SIZE = 9;
 
 export default function TournamentReportListPage() {
-  const { uidPertandingan } = useParams();
+  const { uidTurnamen } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -70,7 +70,7 @@ export default function TournamentReportListPage() {
       setError("");
 
       try {
-        const params = { uidPertandingan, page, limit: PAGE_SIZE };
+        const params = { uidTurnamen, page, limit: PAGE_SIZE };
         if (search) params.search = search;
         if (sektorFilter) params.sektor = sektorFilter;
 
@@ -103,7 +103,7 @@ export default function TournamentReportListPage() {
     return () => {
       cancelled = true;
     };
-  }, [uidPertandingan, page, search, sektorFilter]);
+  }, [uidTurnamen, page, search, sektorFilter]);
 
   useEffect(() => {
     if (competition) return undefined;
@@ -117,7 +117,7 @@ export default function TournamentReportListPage() {
         });
         if (cancelled) return;
         const found = (res.data.data?.data || []).find(
-          (item) => item.uidPertandingan === uidPertandingan,
+          (item) => item.uidTurnamen === uidTurnamen,
         );
         setCompetition(found || null);
       } catch {
@@ -128,9 +128,9 @@ export default function TournamentReportListPage() {
     return () => {
       cancelled = true;
     };
-  }, [uidPertandingan, competition]);
+  }, [uidTurnamen, competition]);
 
-  const levelTheme = getLevelTheme(competition?.levelPertandingan);
+  const levelTheme = getLevelTheme(competition?.levelTurnamen);
   const hasMore = meta.page < meta.totalPages;
   const hasFilter = Boolean(search || sektorFilter);
 
@@ -138,7 +138,7 @@ export default function TournamentReportListPage() {
     <div className="w-full flex flex-col gap-5 bg-surface px-4 md:px-6 py-6">
       <button
         type="button"
-        onClick={() => navigate("/pertandingan")}
+        onClick={() => navigate("/turnamen")}
         className="flex items-center gap-1.5 self-start text-sm font-semibold text-ink transition hover:text-brand"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -156,10 +156,10 @@ export default function TournamentReportListPage() {
           <span
             className={`self-start rounded-md bg-white px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase shadow-2xs ${levelTheme.heroBadgeText}`}
           >
-            {competition?.levelPertandingan || "Turnamen"}
+            {competition?.levelTurnamen || "Turnamen"}
           </span>
           <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold tracking-tight leading-snug text-white drop-shadow-xs">
-            {competition?.namaPertandingan || "Detail Turnamen"}
+            {competition?.namaTurnamen || "Detail Turnamen"}
           </h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/95">
             <span className="inline-flex items-center gap-1.5 font-semibold">
@@ -171,7 +171,7 @@ export default function TournamentReportListPage() {
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <MapPin className="h-3.5 w-3.5 text-white/90" />
-              {competition?.lokasiPertandingan || "-"}
+              {competition?.lokasiTurnamen || "-"}
             </span>
           </div>
         </div>
@@ -215,7 +215,7 @@ export default function TournamentReportListPage() {
           <button
             type="button"
             onClick={() =>
-              navigate(`/pertandingan/${uidPertandingan}/laporan/tambah`)
+              navigate(`/turnamen/${uidTurnamen}/laporan/tambah`)
             }
             className="flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-brand-dark"
           >
@@ -280,8 +280,8 @@ export default function TournamentReportListPage() {
                     <p className="flex items-center gap-1 text-[11px] text-muted">
                       <CalendarDays className="h-3.5 w-3.5 flex-shrink-0 text-muted/75" />
                       {formatDateRange(
-                        report.pertandingan?.tanggalMulai,
-                        report.pertandingan?.tanggalBerakhir,
+                        report.turnamen?.tanggalMulai,
+                        report.turnamen?.tanggalBerakhir,
                       )}
                     </p>
                     <span
@@ -378,13 +378,13 @@ export default function TournamentReportListPage() {
         onInput={(report) => {
           setSelected(null);
           navigate(`/laporan-pertandingan/${report.uidHistori}/babak/tambah`, {
-            state: { from: "tournament", uidPertandingan },
+            state: { from: "tournament", uidTurnamen },
           });
         }}
         onView={(report) => {
           setSelected(null);
           navigate(`/laporan-pertandingan/${report.uidHistori}`, {
-            state: { from: "tournament", uidPertandingan },
+            state: { from: "tournament", uidTurnamen },
           });
         }}
       />

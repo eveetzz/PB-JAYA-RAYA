@@ -270,8 +270,8 @@ export const findStandards = async (query = {}) => {
     ...(search
       ? {
           OR: [
-            { jenisTes: { nama: { contains: search, mode: "insensitive" } } },
-            { subTes: { nama: { contains: search, mode: "insensitive" } } },
+            { jenisTes: { nama: { contains: search } } },
+            { subTes: { nama: { contains: search } } },
           ],
         }
       : {}),
@@ -663,8 +663,8 @@ export const findActiveAthletes = async ({ jenisKelamin, search }) => {
       ...(search
         ? {
             OR: [
-              { namaLengkap: { contains: search, mode: "insensitive" } },
-              { idPbsi: { contains: search, mode: "insensitive" } },
+              { namaLengkap: { contains: search } },
+              { idPbsi: { contains: search } },
             ],
           }
         : {}),
@@ -711,8 +711,8 @@ export const findResultsByPeriod = async ({
         ? {
             atlet: {
               OR: [
-                { namaLengkap: { contains: search, mode: "insensitive" } },
-                { idPbsi: { contains: search, mode: "insensitive" } },
+                { namaLengkap: { contains: search } },
+                { idPbsi: { contains: search } },
               ],
             },
           }

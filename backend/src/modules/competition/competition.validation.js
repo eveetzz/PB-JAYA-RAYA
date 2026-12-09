@@ -4,10 +4,10 @@ import { isEndDateBeforeStart } from "../../utils/matchDate.js";
 const LEVEL_VALUES = ["Nasional", "Internasional"];
 
 export const createCompetitionSchema = Joi.object({
-  namaPertandingan: Joi.string().trim().max(150).required().messages({
-    "string.empty": "Nama pertandingan wajib diisi",
-    "string.max": "Nama pertandingan maksimal 150 karakter",
-    "any.required": "Nama pertandingan wajib diisi",
+  namaTurnamen: Joi.string().trim().max(150).required().messages({
+    "string.empty": "Nama turnamen wajib diisi",
+    "string.max": "Nama turnamen maksimal 150 karakter",
+    "any.required": "Nama turnamen wajib diisi",
   }),
   tanggalMulai: Joi.date().iso().required().messages({
     "date.base": "Tanggal mulai harus berformat YYYY-MM-DD",
@@ -17,14 +17,14 @@ export const createCompetitionSchema = Joi.object({
     "date.base": "Tanggal berakhir harus berformat YYYY-MM-DD",
     "any.required": "Tanggal berakhir wajib diisi",
   }),
-  levelPertandingan: Joi.string()
+  levelTurnamen: Joi.string()
     .valid(...LEVEL_VALUES)
     .required()
     .messages({
-      "any.only": "Level pertandingan harus Nasional atau Internasional",
-      "any.required": "Level pertandingan wajib diisi",
+      "any.only": "Level turnamen harus Nasional atau Internasional",
+      "any.required": "Level turnamen wajib diisi",
     }),
-  lokasiPertandingan: Joi.string().trim().max(150).allow("", null).default(""),
+  lokasiTurnamen: Joi.string().trim().max(150).allow("", null).default(""),
 })
   .custom((value, helpers) => {
     if (isEndDateBeforeStart(value.tanggalMulai, value.tanggalBerakhir)) {
@@ -37,11 +37,11 @@ export const createCompetitionSchema = Joi.object({
   });
 
 export const updateCompetitionSchema = Joi.object({
-  namaPertandingan: Joi.string().trim().max(150),
+  namaTurnamen: Joi.string().trim().max(150),
   tanggalMulai: Joi.date().iso(),
   tanggalBerakhir: Joi.date().iso(),
-  levelPertandingan: Joi.string().valid(...LEVEL_VALUES),
-  lokasiPertandingan: Joi.string().trim().max(150).allow("", null),
+  levelTurnamen: Joi.string().valid(...LEVEL_VALUES),
+  lokasiTurnamen: Joi.string().trim().max(150).allow("", null),
 })
   .min(1)
   .messages({
@@ -55,10 +55,10 @@ export const competitionListSchema = Joi.object({
   page: Joi.number().integer().min(1),
   limit: Joi.number().integer().min(1).max(100),
   sortBy: Joi.string().valid(
-    "namaPertandingan",
+    "namaTurnamen",
     "tanggalMulai",
     "tanggalBerakhir",
-    "levelPertandingan",
+    "levelTurnamen",
     "createdAt",
   ),
   sortOrder: Joi.string().valid("asc", "desc"),

@@ -5,10 +5,10 @@ import {
 } from "../../utils/matchDate.js";
 
 const SORTABLE_FIELDS = [
-  "namaPertandingan",
+  "namaTurnamen",
   "tanggalMulai",
   "tanggalBerakhir",
-  "levelPertandingan",
+  "levelTurnamen",
   "createdAt",
 ];
 
@@ -18,12 +18,12 @@ const buildWhere = ({ search, level, status }) => {
 
   if (search) {
     where.OR = [
-      { namaPertandingan: { contains: search, mode: "insensitive" } },
-      { lokasiPertandingan: { contains: search, mode: "insensitive" } },
+      { namaTurnamen: { contains: search } },
+      { lokasiTurnamen: { contains: search } },
     ];
   }
 
-  if (level) where.levelPertandingan = level;
+  if (level) where.levelTurnamen = level;
 
   if (status === "aktif") {
     where.tanggalBerakhir = { gte: today };
@@ -35,22 +35,22 @@ const buildWhere = ({ search, level, status }) => {
 };
 
 export const createCompetition = async (data, userUid) => {
-  return prisma.mPertandingan.create({
+  return prisma.mTurnamen.create({
     data: {
-      namaPertandingan: data.namaPertandingan,
+      namaTurnamen: data.namaTurnamen,
       tanggalMulai: dateOnlyToDatabaseDate(data.tanggalMulai),
       tanggalBerakhir: dateOnlyToDatabaseDate(data.tanggalBerakhir),
-      levelPertandingan: data.levelPertandingan,
-      lokasiPertandingan: data.lokasiPertandingan || "",
+      levelTurnamen: data.levelTurnamen,
+      lokasiTurnamen: data.lokasiTurnamen || "",
       createdBy: userUid,
       updatedBy: userUid,
     },
   });
 };
 
-export const findCompetitionByUid = async (uidPertandingan) => {
-  return prisma.mPertandingan.findFirst({
-    where: { uidPertandingan, deletedAt: null },
+export const findCompetitionByUid = async (uidTurnamen) => {
+  return prisma.mTurnamen.findFirst({
+    where: { uidTurnamen, deletedAt: null },
   });
 };
 
@@ -89,28 +89,28 @@ export const getCompetitions = async (query = {}) => {
 
   const [data, totalItems, total, aktif, mendatang, berlangsung, selesai] =
     await Promise.all([
-      prisma.mPertandingan.findMany({
+      prisma.mTurnamen.findMany({
         where,
         orderBy: { [orderField]: orderDir },
         skip: (safePage - 1) * safeLimit,
         take: safeLimit,
       }),
-      prisma.mPertandingan.count({ where }),
-      prisma.mPertandingan.count({ where: { deletedAt: null } }),
-      prisma.mPertandingan.count({
+      prisma.mTurnamen.count({ where }),
+      prisma.mTurnamen.count({ where: { deletedAt: null } }),
+      prisma.mTurnamen.count({
         where: { deletedAt: null, tanggalBerakhir: { gte: today } },
       }),
-      prisma.mPertandingan.count({
+      prisma.mTurnamen.count({
         where: { deletedAt: null, tanggalMulai: { gt: today } },
       }),
-      prisma.mPertandingan.count({
+      prisma.mTurnamen.count({
         where: {
           deletedAt: null,
           tanggalMulai: { lte: today },
           tanggalBerakhir: { gte: today },
         },
       }),
-      prisma.mPertandingan.count({
+      prisma.mTurnamen.count({
         where: { deletedAt: null, tanggalBerakhir: { lt: today } },
       }),
     ]);
@@ -133,13 +133,13 @@ export const getCompetitions = async (query = {}) => {
   };
 };
 
-export const updateCompetition = async (uidPertandingan, data, userUid) => {
-  return prisma.mPertandingan.update({
-    where: { uidPertandingan },
+export const updateCompetition = async (uidTurnamen, data, userUid) => {
+  return prisma.mTurnamen.update({
+    where: { uidTurnamen },
     data: {
       ...data,
-      ...(data.lokasiPertandingan !== undefined
-        ? { lokasiPertandingan: data.lokasiPertandingan || "" }
+      ...(data.lokasiTurnamen !== undefined
+        ? { lokasiTurnamen: data.lokasiTurnamen || "" }
         : {}),
       tanggalMulai:
         data.tanggalMulai !== undefined
@@ -154,9 +154,9 @@ export const updateCompetition = async (uidPertandingan, data, userUid) => {
   });
 };
 
-export const softDeleteCompetition = async (uidPertandingan, userUid) => {
-  return prisma.mPertandingan.update({
-    where: { uidPertandingan },
+export const softDeleteCompetition = async (uidTurnamen, userUid) => {
+  return prisma.mTurnamen.update({
+    where: { uidTurnamen },
     data: {
       deletedAt: new Date(),
       deletedBy: userUid,

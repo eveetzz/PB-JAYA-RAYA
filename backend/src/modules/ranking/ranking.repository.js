@@ -26,8 +26,8 @@ export const findAthleteOptions = async ({ search } = {}) =>
       ...(search
         ? {
             OR: [
-              { namaLengkap: { contains: search, mode: "insensitive" } },
-              { idPbsi: { contains: search, mode: "insensitive" } },
+              { namaLengkap: { contains: search } },
+              { idPbsi: { contains: search } },
             ],
           }
         : {}),
@@ -53,9 +53,9 @@ export const findRankingRows = async ({
   if (search) {
     and.push({
       OR: [
-        { atlet: { namaLengkap: { contains: search, mode: "insensitive" } } },
-        { atlet: { idPbsi: { contains: search, mode: "insensitive" } } },
-        { pasangan: { namaLengkap: { contains: search, mode: "insensitive" } } },
+        { atlet: { namaLengkap: { contains: search } } },
+        { atlet: { idPbsi: { contains: search } } },
+        { pasangan: { namaLengkap: { contains: search } } },
       ],
     });
   }

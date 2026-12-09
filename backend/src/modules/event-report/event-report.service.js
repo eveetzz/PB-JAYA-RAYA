@@ -235,16 +235,16 @@ export const fetchEventReportList = async (query = {}) => {
       );
 
       return {
-        uidPertandingan: event.uidPertandingan,
-        namaPertandingan: event.namaPertandingan,
+        uidTurnamen: event.uidTurnamen,
+        namaTurnamen: event.namaTurnamen,
         tanggalMulai: toDateOnlyString(event.tanggalMulai),
         tanggalBerakhir: toDateOnlyString(event.tanggalBerakhir),
         tanggalTeks: formatTanggalIndonesia(
           event.tanggalMulai,
           event.tanggalBerakhir,
         ),
-        levelPertandingan: event.levelPertandingan,
-        lokasiPertandingan: event.lokasiPertandingan,
+        levelTurnamen: event.levelTurnamen,
+        lokasiTurnamen: event.lokasiTurnamen,
         status: resolveEventStatus(event, today),
         jumlahPetugas,
         jumlahLaporan,
@@ -255,21 +255,21 @@ export const fetchEventReportList = async (query = {}) => {
   };
 };
 
-export const fetchEventReport = async (uidPertandingan) => {
-  const event = await findEventReportDocument(uidPertandingan);
+export const fetchEventReport = async (uidTurnamen) => {
+  const event = await findEventReportDocument(uidTurnamen);
   if (!event) {
-    throw appError("Pertandingan tidak ditemukan", 404);
+    throw appError("Turnamen tidak ditemukan", 404);
   }
 
-  const histories = await findEventHistories(uidPertandingan);
+  const histories = await findEventHistories(uidTurnamen);
   const today = getJakartaToday();
   const tanggalMulai = toDateOnlyString(event.tanggalMulai);
   const tanggalBerakhir = toDateOnlyString(event.tanggalBerakhir);
 
   return {
     meta: {
-      uidPertandingan: event.uidPertandingan,
-      namaPertandingan: event.namaPertandingan,
+      uidTurnamen: event.uidTurnamen,
+      namaTurnamen: event.namaTurnamen,
       tanggalMulai,
       tanggalBerakhir,
       tanggalTeks: formatTanggalIndonesia(
@@ -278,8 +278,8 @@ export const fetchEventReport = async (uidPertandingan) => {
       ),
       tahunDokumen: Number(today.slice(0, 4)),
       tahunKegiatan: Number(tanggalMulai.slice(0, 4)),
-      levelPertandingan: event.levelPertandingan,
-      lokasiPertandingan: event.lokasiPertandingan,
+      levelTurnamen: event.levelTurnamen,
+      lokasiTurnamen: event.lokasiTurnamen,
       jumlahLaporan: histories.length,
     },
     petugas: mapPetugas(event.petugasLaporan),
@@ -300,9 +300,9 @@ export const fetchPetugasOptions = async () => {
   };
 };
 
-const ensureEventExists = async (uidPertandingan) => {
-  const event = await findEventReportDocument(uidPertandingan);
-  if (!event) throw appError("Pertandingan tidak ditemukan", 404);
+const ensureEventExists = async (uidTurnamen) => {
+  const event = await findEventReportDocument(uidTurnamen);
+  if (!event) throw appError("Turnamen tidak ditemukan", 404);
   return event;
 };
 
@@ -342,11 +342,11 @@ const resolvePetugasSource = async (payload, existing = null) => {
 };
 
 export const saveEventReport = async (
-  uidPertandingan,
+  uidTurnamen,
   payload,
   userUid,
 ) => {
-  await ensureEventExists(uidPertandingan);
+  await ensureEventExists(uidTurnamen);
 
   const seenSources = new Set();
   const petugas = [];
@@ -374,7 +374,7 @@ export const saveEventReport = async (
   }
 
   const saved = await replacePetugasAndKesimpulan({
-    uidPertandingan,
+    uidTurnamen,
     petugas,
     kesimpulan: payload.kesimpulan,
     userUid,

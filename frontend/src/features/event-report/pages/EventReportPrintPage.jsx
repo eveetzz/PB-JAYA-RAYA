@@ -11,7 +11,7 @@ const errorMessage = (err, fallback) =>
   fallback;
 
 export default function EventReportPrintPage() {
-  const { uidPertandingan } = useParams();
+  const { uidTurnamen } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const draft = location.state || null;
@@ -27,7 +27,7 @@ export default function EventReportPrintPage() {
       setLoading(true);
       setError('');
       try {
-        const res = await eventReportApi.fetchReport(uidPertandingan);
+        const res = await eventReportApi.fetchReport(uidTurnamen);
         if (cancelled) return;
 
         const report = res.data.data || null;
@@ -57,7 +57,7 @@ export default function EventReportPrintPage() {
     return () => {
       cancelled = true;
     };
-  }, [uidPertandingan, draft]);
+  }, [uidTurnamen, draft]);
 
   if (loading) {
     return (
@@ -94,7 +94,7 @@ export default function EventReportPrintPage() {
         <button
           type="button"
           onClick={() =>
-            navigate(`/laporan-kegiatan/${uidPertandingan}`, {
+            navigate(`/laporan-kegiatan/${uidTurnamen}`, {
               state: {
                 draft: {
                   petugas: data.petugas,
@@ -111,7 +111,7 @@ export default function EventReportPrintPage() {
 
         <div className="mr-auto min-w-0 px-2">
           <p className="truncate text-sm font-bold text-ink">
-            {data.meta.namaPertandingan}
+            {data.meta.namaTurnamen}
           </p>
           <p className="text-[11px] text-muted">
             Laporan Pertandingan

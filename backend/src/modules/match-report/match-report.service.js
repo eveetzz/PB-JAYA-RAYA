@@ -241,9 +241,9 @@ export const addReport = async (uidAtlet, data, user) => {
     throw appError("Atlet nonaktif tidak dapat ditambahkan laporan baru", 400);
   }
 
-  const competition = await findCompetitionByUid(data.uidPertandingan);
+  const competition = await findCompetitionByUid(data.uidTurnamen);
   if (!competition) {
-    throw appError("Data pertandingan tidak ditemukan", 404);
+    throw appError("Data turnamen tidak ditemukan", 404);
   }
 
   let partner = null;
@@ -261,7 +261,7 @@ export const addReport = async (uidAtlet, data, user) => {
   const meta = getSectorMeta(data.sektor);
 
   const duplicate = await findExistingReport({
-    uidPertandingan: data.uidPertandingan,
+    uidTurnamen: data.uidTurnamen,
     uidAtlet,
     uidPartnerAtlet: partner?.uidAtlet || null,
     sektor: data.sektor,
@@ -277,7 +277,7 @@ export const addReport = async (uidAtlet, data, user) => {
   const created = await createReport({
     uidAtlet,
     uidPartnerAtlet: partner?.uidAtlet || null,
-    uidPertandingan: data.uidPertandingan,
+    uidTurnamen: data.uidTurnamen,
     sektor: data.sektor,
     kelompokUsia: meta.kelompokUsia,
     createdBy: user.uidUser,
@@ -435,7 +435,7 @@ export const addReportRound = async (uidHistori, data, user) => {
     );
   }
 
-  validateRoundDate(data.tanggalBabak, report.pertandingan);
+  validateRoundDate(data.tanggalBabak, report.turnamen);
 
   const normalized = normalizeRoundData(data);
   const result = resolveRoundResult(normalized.merged);
@@ -489,7 +489,7 @@ export const editReportRound = async (
   });
   const merged = normalized.merged;
 
-  validateRoundDate(merged.tanggalBabak, report.pertandingan);
+  validateRoundDate(merged.tanggalBabak, report.turnamen);
 
   const result = resolveRoundResult(merged);
   const currentIndex = ROUND_ORDER.indexOf(round.babak);

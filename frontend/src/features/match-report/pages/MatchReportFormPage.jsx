@@ -23,16 +23,16 @@ const controlClass =
   'w-full h-11 px-3.5 text-sm bg-surface/50 border border-brand/25 rounded-lg text-ink placeholder:text-muted/70 transition focus:bg-white focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-surface disabled:text-muted';
 
 export default function MatchReportFormPage() {
-  const { athleteId, uidPertandingan } = useParams();
+  const { athleteId, uidTurnamen } = useParams();
   const navigate = useNavigate();
-  const isTournamentFlow = Boolean(uidPertandingan);
+  const isTournamentFlow = Boolean(uidTurnamen);
 
   const [athlete, setAthlete] = useState(null);
   const [competitions, setCompetitions] = useState([]);
   const [athletes, setAthletes] = useState([]);
 
   const [form, setForm] = useState({
-    uidPertandingan: uidPertandingan || '',
+    uidTurnamen: uidTurnamen || '',
     uidAtlet: athleteId || '',
     sektor: '',
     uidPartnerAtlet: '',
@@ -61,8 +61,8 @@ export default function MatchReportFormPage() {
         setAthlete(athleteRes?.data?.data || null);
         setCompetitions(competitionRes.data.data?.data || []);
         setAthletes(athleteListRes.data.data?.data || []);
-        if (uidPertandingan) {
-          setForm((prev) => ({ ...prev, uidPertandingan }));
+        if (uidTurnamen) {
+          setForm((prev) => ({ ...prev, uidTurnamen }));
         }
       } catch (err) {
         if (cancelled) return;
@@ -77,7 +77,7 @@ export default function MatchReportFormPage() {
     return () => {
       cancelled = true;
     };
-  }, [athleteId, uidPertandingan]);
+  }, [athleteId, uidTurnamen]);
 
   const selectedAthlete = isTournamentFlow
     ? athletes.find((item) => item.uidAtlet === form.uidAtlet) || null
@@ -121,8 +121,8 @@ export default function MatchReportFormPage() {
       setError('Pilih atlet terlebih dahulu.');
       return;
     }
-    if (!form.uidPertandingan) {
-      setError('Pilih pertandingan terlebih dahulu.');
+    if (!form.uidTurnamen) {
+      setError('Pilih turnamen terlebih dahulu.');
       return;
     }
     if (!form.sektor) {
@@ -138,7 +138,7 @@ export default function MatchReportFormPage() {
     try {
       const targetAthleteId = isTournamentFlow ? form.uidAtlet : athleteId;
       const res = await matchReportApi.createReport(targetAthleteId, {
-        uidPertandingan: form.uidPertandingan,
+        uidTurnamen: form.uidTurnamen,
         sektor: form.sektor,
         uidPartnerAtlet: form.uidPartnerAtlet || null,
       });
@@ -180,7 +180,7 @@ export default function MatchReportFormPage() {
           onClick={() =>
             navigate(
               isTournamentFlow
-                ? '/pertandingan'
+                ? '/turnamen'
                 : `/atlet/${athleteId}?tab=pertandingan`,
             )
           }
@@ -218,20 +218,20 @@ export default function MatchReportFormPage() {
           {/* SECTION 1: Turnamen */}
           <section className="space-y-4">
             <SectionHeader icon={Trophy} title="Turnamen" />
-            <Field label="Pertandingan" required>
+            <Field label="Turnamen" required>
               <select
-                value={form.uidPertandingan}
-                onChange={(e) => handleChange('uidPertandingan', e.target.value)}
+                value={form.uidTurnamen}
+                onChange={(e) => handleChange('uidTurnamen', e.target.value)}
                 disabled={isTournamentFlow}
                 className={controlClass}
               >
-                <option value="">Pilih pertandingan...</option>
+                <option value="">Pilih turnamen...</option>
                 {competitions.map((competition) => (
                   <option
-                    key={competition.uidPertandingan}
-                    value={competition.uidPertandingan}
+                    key={competition.uidTurnamen}
+                    value={competition.uidTurnamen}
                   >
-                    {competition.namaPertandingan} (
+                    {competition.namaTurnamen} (
                     {formatDateRange(
                       competition.tanggalMulai,
                       competition.tanggalBerakhir,
@@ -328,7 +328,7 @@ export default function MatchReportFormPage() {
               onClick={() =>
                 navigate(
                   isTournamentFlow
-                    ? '/pertandingan'
+                    ? '/turnamen'
                     : `/atlet/${athleteId}?tab=pertandingan`,
                 )
               }

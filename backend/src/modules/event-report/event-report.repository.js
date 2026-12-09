@@ -11,9 +11,9 @@ const petugasInclude = {
   orderBy: { urutan: "asc" },
 };
 
-export const findEventReportDocument = async (uidPertandingan) => {
-  return prisma.mPertandingan.findFirst({
-    where: { uidPertandingan, deletedAt: null },
+export const findEventReportDocument = async (uidTurnamen) => {
+  return prisma.mTurnamen.findFirst({
+    where: { uidTurnamen, deletedAt: null },
     include: {
       petugasLaporan: petugasInclude,
       laporanKegiatan: true,
@@ -39,8 +39,8 @@ export const getEventReportList = async (query = {}) => {
   const where = { deletedAt: null };
   if (search) {
     where.OR = [
-      { namaPertandingan: { contains: search, mode: "insensitive" } },
-      { lokasiPertandingan: { contains: search, mode: "insensitive" } },
+      { namaTurnamen: { contains: search } },
+      { lokasiTurnamen: { contains: search } },
     ];
   }
   if (safeStatus === "aktif") where.tanggalBerakhir = { gte: today };
@@ -51,7 +51,7 @@ export const getEventReportList = async (query = {}) => {
     safeStatus === "selesai" ? "tanggalBerakhir" : "tanggalMulai";
 
   const [data, totalItems] = await Promise.all([
-    prisma.mPertandingan.findMany({
+    prisma.mTurnamen.findMany({
       where,
       orderBy: { [orderField]: orderDir },
       skip: (safePage - 1) * safeLimit,
@@ -66,7 +66,7 @@ export const getEventReportList = async (query = {}) => {
         laporanKegiatan: { select: { kesimpulan: true } },
       },
     }),
-    prisma.mPertandingan.count({ where }),
+    prisma.mTurnamen.count({ where }),
   ]);
 
   return {
@@ -80,9 +80,9 @@ export const getEventReportList = async (query = {}) => {
   };
 };
 
-export const findEventHistories = async (uidPertandingan) => {
+export const findEventHistories = async (uidTurnamen) => {
   return prisma.tHistoriPertandingan.findMany({
-    where: { uidPertandingan, deletedAt: null },
+    where: { uidTurnamen, deletedAt: null },
     include: {
       atlet: { select: athleteSelect },
       partnerAtlet: { select: athleteSelect },
@@ -126,14 +126,14 @@ export const findOfficialByUid = async (uidOfficial) => {
 };
 
 export const replacePetugasAndKesimpulan = async ({
-  uidPertandingan,
+  uidTurnamen,
   petugas = [],
   kesimpulan,
   userUid,
 }) => {
   return prisma.$transaction(async (tx) => {
     await tx.rPetugasLaporan.updateMany({
-      where: { uidPertandingan, deletedAt: null },
+      where: { uidTurnamen, deletedAt: null },
       data: {
         deletedAt: new Date(),
         deletedBy: userUid,
@@ -146,7 +146,7 @@ export const replacePetugasAndKesimpulan = async ({
       created.push(
         await tx.rPetugasLaporan.create({
           data: {
-            uidPertandingan,
+            uidTurnamen,
             uidPelatih: row.uidPelatih,
             uidOfficial: row.uidOfficial,
             nama: row.nama,
@@ -160,9 +160,9 @@ export const replacePetugasAndKesimpulan = async ({
     }
 
     const laporan = await tx.tLaporanKegiatan.upsert({
-      where: { uidPertandingan },
+      where: { uidTurnamen },
       create: {
-        uidPertandingan,
+        uidTurnamen,
         kesimpulan,
         createdBy: userUid,
         updatedBy: userUid,

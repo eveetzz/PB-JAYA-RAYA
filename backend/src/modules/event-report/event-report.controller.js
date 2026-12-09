@@ -23,7 +23,7 @@ export const fetchEventReportsController = async (req, res, next) => {
 
 export const fetchEventReportController = async (req, res, next) => {
   try {
-    const data = await fetchEventReport(req.params.uidPertandingan);
+    const data = await fetchEventReport(req.params.uidTurnamen);
     return successResponse(
       res,
       data,
@@ -52,7 +52,7 @@ export const fetchPetugasOptionsController = async (req, res, next) => {
 export const saveEventReportController = async (req, res, next) => {
   try {
     const data = await saveEventReport(
-      req.params.uidPertandingan,
+      req.params.uidTurnamen,
       req.body,
       req.user.uidUser,
     );

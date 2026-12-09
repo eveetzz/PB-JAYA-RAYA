@@ -23,8 +23,8 @@ const buildWhere = ({ search }) => {
   if (search) {
     and.push({
       OR: [
-        { namaLengkap: { contains: search, mode: "insensitive" } },
-        { nik: { contains: search, mode: "insensitive" } },
+        { namaLengkap: { contains: search } },
+        { nik: { contains: search } },
       ],
     });
   }

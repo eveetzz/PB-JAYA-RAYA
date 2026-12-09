@@ -7,9 +7,9 @@ import {
 const score = Joi.number().integer().min(0).max(30);
 
 export const createReportSchema = Joi.object({
-  uidPertandingan: Joi.string().required().messages({
-    "string.empty": "Pertandingan wajib dipilih",
-    "any.required": "Pertandingan wajib dipilih",
+  uidTurnamen: Joi.string().required().messages({
+    "string.empty": "Turnamen wajib dipilih",
+    "any.required": "Turnamen wajib dipilih",
   }),
   sektor: Joi.string()
     .valid(...SECTOR_VALUES)
@@ -23,7 +23,7 @@ export const createReportSchema = Joi.object({
 
 export const reportListSchema = Joi.object({
   search: Joi.string().trim().allow(""),
-  uidPertandingan: Joi.string(),
+  uidTurnamen: Joi.string(),
   sektor: Joi.string().valid(...SECTOR_VALUES),
   kelompokUsia: Joi.string().valid("U13", "U15", "U17", "U19", "Dewasa"),
   level: Joi.string().valid("Nasional", "Internasional"),

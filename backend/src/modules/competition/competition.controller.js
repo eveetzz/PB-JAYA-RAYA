@@ -13,7 +13,7 @@ export const fetchCompetitionsController = async (req, res, next) => {
     return successResponse(
       res,
       data,
-      "Berhasil mengambil daftar pertandingan",
+      "Berhasil mengambil daftar turnamen",
       HTTP_STATUS.OK,
     );
   } catch (error) {
@@ -27,7 +27,7 @@ export const addCompetitionController = async (req, res, next) => {
     return successResponse(
       res,
       data,
-      "Pertandingan berhasil ditambahkan",
+      "Turnamen berhasil ditambahkan",
       HTTP_STATUS.CREATED,
     );
   } catch (error) {
@@ -45,7 +45,7 @@ export const editCompetitionController = async (req, res, next) => {
     return successResponse(
       res,
       data,
-      "Pertandingan berhasil diperbarui",
+      "Turnamen berhasil diperbarui",
       HTTP_STATUS.OK,
     );
   } catch (error) {
@@ -59,7 +59,7 @@ export const deleteCompetitionController = async (req, res, next) => {
     return successResponse(
       res,
       data,
-      "Pertandingan berhasil dihapus",
+      "Turnamen berhasil dihapus",
       HTTP_STATUS.OK,
     );
   } catch (error) {

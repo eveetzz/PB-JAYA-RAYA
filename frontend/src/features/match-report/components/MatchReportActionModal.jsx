@@ -60,19 +60,19 @@ export default function MatchReportActionModal({
       <div className="flex flex-col gap-4">
         <div>
           <p className="text-lg font-bold text-ink">
-            {report.pertandingan?.namaPertandingan || 'Pertandingan'}
+            {report.turnamen?.namaTurnamen || 'Pertandingan'}
           </p>
           <p className="text-sm text-muted">
             {formatDateRange(
-              report.pertandingan?.tanggalMulai,
-              report.pertandingan?.tanggalBerakhir,
+              report.turnamen?.tanggalMulai,
+              report.turnamen?.tanggalBerakhir,
             )}{' '}
-            • {report.pertandingan?.lokasiPertandingan || '-'}
+            • {report.turnamen?.lokasiTurnamen || '-'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-line bg-surface p-4 text-sm">
-          <Info label="Level" value={report.pertandingan?.levelPertandingan || '-'} />
+          <Info label="Level" value={report.turnamen?.levelTurnamen || '-'} />
           <Info label="Sektor" value={`${report.sektor} - ${sector?.label || '-'}`} />
           <Info label="Kelompok Usia" value={report.kelompokUsia} />
           <Info

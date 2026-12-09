@@ -147,8 +147,8 @@ const buildWhere = ({ search, status }, uidAtlet) => {
   if (search) {
     and.push({
       OR: [
-        { namaLengkap: { contains: search, mode: "insensitive" } },
-        { idPbsi: { contains: search, mode: "insensitive" } },
+        { namaLengkap: { contains: search } },
+        { idPbsi: { contains: search } },
       ],
     });
   }

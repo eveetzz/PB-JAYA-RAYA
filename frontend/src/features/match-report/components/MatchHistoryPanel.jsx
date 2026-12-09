@@ -180,7 +180,7 @@ export default function MatchHistoryPanel({ athleteId }) {
             const sector = getSectorMeta(report.sektor);
             const hasRound = Boolean(report.babakTerakhir);
             const levelTheme = getLevelTheme(
-              report.pertandingan?.levelPertandingan,
+              report.turnamen?.levelTurnamen,
             );
 
             return (
@@ -202,15 +202,15 @@ export default function MatchHistoryPanel({ athleteId }) {
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays className="h-3.5 w-3.5 flex-shrink-0 text-muted/75" />
                         {formatDateRange(
-                          report.pertandingan?.tanggalMulai,
-                          report.pertandingan?.tanggalBerakhir,
+                          report.turnamen?.tanggalMulai,
+                          report.turnamen?.tanggalBerakhir,
                         )}
                       </span>
                       <span>•</span>
                       <span className="inline-flex items-center gap-1 truncate">
                         <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-muted/75" />
                         <span className="truncate">
-                          {report.pertandingan?.lokasiPertandingan || "-"}
+                          {report.turnamen?.lokasiTurnamen || "-"}
                         </span>
                       </span>
                     </p>
@@ -218,7 +218,7 @@ export default function MatchHistoryPanel({ athleteId }) {
                     <span
                       className={`flex-shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase ${levelTheme.badge}`}
                     >
-                      {report.pertandingan?.levelPertandingan || "-"}
+                      {report.turnamen?.levelTurnamen || "-"}
                     </span>
                   </div>
 
@@ -227,7 +227,7 @@ export default function MatchHistoryPanel({ athleteId }) {
                     <h3
                       className={`line-clamp-1 text-base md:text-lg font-bold tracking-tight text-ink transition-colors ${levelTheme.hoverText}`}
                     >
-                      {report.pertandingan?.namaPertandingan || "Pertandingan"}
+                      {report.turnamen?.namaTurnamen || "Pertandingan"}
                     </h3>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">

@@ -27,11 +27,11 @@ import {
 const PAGE_SIZE = 9;
 
 const EMPTY_FORM = {
-  namaPertandingan: '',
+  namaTurnamen: '',
   tanggalMulai: '',
   tanggalBerakhir: '',
-  levelPertandingan: 'Nasional',
-  lokasiPertandingan: '',
+  levelTurnamen: 'Nasional',
+  lokasiTurnamen: '',
 };
 
 export default function CompetitionListPage() {
@@ -119,7 +119,7 @@ export default function CompetitionListPage() {
       } catch (err) {
         if (cancelled) return;
         setError(
-          err.response?.data?.message || 'Gagal memuat daftar pertandingan.',
+          err.response?.data?.message || 'Gagal memuat daftar turnamen.',
         );
       } finally {
         if (!cancelled) {
@@ -137,7 +137,7 @@ export default function CompetitionListPage() {
   const hasMore = meta.page < meta.totalPages;
 
   const formTitle = useMemo(
-    () => (editingId ? 'Edit Pertandingan' : 'Tambah Pertandingan'),
+    () => (editingId ? 'Edit Turnamen' : 'Tambah Turnamen'),
     [editingId],
   );
 
@@ -151,13 +151,13 @@ export default function CompetitionListPage() {
   };
 
   const handleEdit = (competition) => {
-    setEditingId(competition.uidPertandingan);
+    setEditingId(competition.uidTurnamen);
     setForm({
-      namaPertandingan: competition.namaPertandingan || '',
+      namaTurnamen: competition.namaTurnamen || '',
       tanggalMulai: toDateInputValue(competition.tanggalMulai),
       tanggalBerakhir: toDateInputValue(competition.tanggalBerakhir),
-      levelPertandingan: competition.levelPertandingan || 'Nasional',
-      lokasiPertandingan: competition.lokasiPertandingan || '',
+      levelTurnamen: competition.levelTurnamen || 'Nasional',
+      lokasiTurnamen: competition.lokasiTurnamen || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -166,8 +166,8 @@ export default function CompetitionListPage() {
     event.preventDefault();
     setError('');
 
-    if (!form.namaPertandingan.trim()) {
-      setError('Nama pertandingan wajib diisi.');
+    if (!form.namaTurnamen.trim()) {
+      setError('Nama turnamen wajib diisi.');
       return;
     }
     if (!form.tanggalMulai || !form.tanggalBerakhir) {
@@ -182,19 +182,19 @@ export default function CompetitionListPage() {
     setSaving(true);
     try {
       const payload = {
-        namaPertandingan: form.namaPertandingan.trim(),
+        namaTurnamen: form.namaTurnamen.trim(),
         tanggalMulai: form.tanggalMulai,
         tanggalBerakhir: form.tanggalBerakhir,
-        levelPertandingan: form.levelPertandingan,
-        lokasiPertandingan: form.lokasiPertandingan.trim(),
+        levelTurnamen: form.levelTurnamen,
+        lokasiTurnamen: form.lokasiTurnamen.trim(),
       };
 
       if (editingId) {
         await competitionApi.updateCompetition(editingId, payload);
-        setNotice({ type: 'success', message: 'Pertandingan berhasil diperbarui.' });
+        setNotice({ type: 'success', message: 'Turnamen berhasil diperbarui.' });
       } else {
         await competitionApi.createCompetition(payload);
-        setNotice({ type: 'success', message: 'Pertandingan berhasil ditambahkan.' });
+        setNotice({ type: 'success', message: 'Turnamen berhasil ditambahkan.' });
       }
 
       resetForm();
@@ -204,7 +204,7 @@ export default function CompetitionListPage() {
       setError(
         err.response?.data?.message ||
           err.response?.data?.errors?.[0]?.message ||
-          'Gagal menyimpan pertandingan.',
+          'Gagal menyimpan turnamen.',
       );
     } finally {
       setSaving(false);
@@ -216,14 +216,14 @@ export default function CompetitionListPage() {
     setDeleteLoading(true);
     setError('');
     try {
-      await competitionApi.deleteCompetition(deleteTarget.uidPertandingan);
+      await competitionApi.deleteCompetition(deleteTarget.uidTurnamen);
       setDeleteTarget(null);
-      setNotice({ type: 'success', message: 'Pertandingan berhasil dihapus.' });
-      if (editingId === deleteTarget.uidPertandingan) resetForm();
+      setNotice({ type: 'success', message: 'Turnamen berhasil dihapus.' });
+      if (editingId === deleteTarget.uidTurnamen) resetForm();
       setRefreshKey((key) => key + 1);
     } catch (err) {
       setError(
-        err.response?.data?.message || 'Gagal menghapus pertandingan.',
+        err.response?.data?.message || 'Gagal menghapus turnamen.',
       );
     } finally {
       setDeleteLoading(false);
@@ -274,12 +274,12 @@ export default function CompetitionListPage() {
               {formTitle}
             </h2>
 
-            <Field label="Nama Pertandingan" required>
+            <Field label="Nama Turnamen" required>
               <input
                 type="text"
-                value={form.namaPertandingan}
+                value={form.namaTurnamen}
                 onChange={(e) =>
-                  handleChange('namaPertandingan', e.target.value)
+                  handleChange('namaTurnamen', e.target.value)
                 }
                 placeholder="Contoh: Kejurnas Junior 2026"
                 className={controlClass}
@@ -312,9 +312,9 @@ export default function CompetitionListPage() {
 
             <Field label="Level" required>
               <select
-                value={form.levelPertandingan}
+                value={form.levelTurnamen}
                 onChange={(e) =>
-                  handleChange('levelPertandingan', e.target.value)
+                  handleChange('levelTurnamen', e.target.value)
                 }
                 className={controlClass}
               >
@@ -329,9 +329,9 @@ export default function CompetitionListPage() {
             <Field label="Lokasi">
               <input
                 type="text"
-                value={form.lokasiPertandingan}
+                value={form.lokasiTurnamen}
                 onChange={(e) =>
-                  handleChange('lokasiPertandingan', e.target.value)
+                  handleChange('lokasiTurnamen', e.target.value)
                 }
                 placeholder="Kota / venue"
                 className={controlClass}
@@ -400,22 +400,22 @@ export default function CompetitionListPage() {
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-16 text-muted">
               <Loader2 className="w-5 h-5 animate-spin" />
-              Memuat pertandingan...
+              Memuat turnamen...
             </div>
           ) : competitions.length === 0 ? (
             <div className="rounded-xl border border-dashed border-line bg-white py-16 text-center">
               <p className="font-semibold text-ink">
-                Tidak ada pertandingan pada filter ini
+                Tidak ada turnamen pada filter ini
               </p>
               <p className="text-sm text-muted">
-                Ubah filter status atau tambahkan pertandingan baru.
+                Ubah filter status atau tambahkan turnamen baru.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {competitions.map((competition) => (
                 <CompetitionCard
-                  key={competition.uidPertandingan}
+                  key={competition.uidTurnamen}
                   competition={competition}
                   canManage={canManage}
                   onEdit={handleEdit}
@@ -441,10 +441,10 @@ export default function CompetitionListPage() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Hapus Pertandingan"
+        title="Hapus Turnamen"
         message={
           deleteTarget
-            ? `Hapus ${deleteTarget.namaPertandingan}? Data laporan yang terkait dapat kehilangan referensi turnamen.`
+            ? `Hapus ${deleteTarget.namaTurnamen}? Data laporan yang terkait dapat kehilangan referensi turnamen.`
             : ''
         }
         confirmLabel="Hapus"
@@ -459,11 +459,11 @@ export default function CompetitionListPage() {
 function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
   const navigate = useNavigate();
   const canPrint = competition.status !== 'Akan Datang';
-  const levelTheme = getLevelTheme(competition.levelPertandingan);
+  const levelTheme = getLevelTheme(competition.levelTurnamen);
 
   const openReports = () => {
     if (canManage) return;
-    navigate(`/pertandingan/${competition.uidPertandingan}`, {
+    navigate(`/turnamen/${competition.uidTurnamen}`, {
       state: { competition },
     });
   };
@@ -506,7 +506,7 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
             <span
               className={`rounded px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase ${levelTheme.badge}`}
             >
-              {competition.levelPertandingan || '-'}
+              {competition.levelTurnamen || '-'}
             </span>
             <span
               className={`rounded px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase ${
@@ -518,18 +518,18 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
           </div>
         </div>
 
-        {/* ZONA 2: Subjek Utama (Nama Pertandingan & Lokasi) */}
+        {/* ZONA 2: Subjek Utama (Nama Turnamen & Lokasi) */}
         <div className="my-4">
           <h3
             className={`line-clamp-1 text-base md:text-lg font-bold tracking-tight text-ink transition-colors ${levelTheme.hoverText}`}
           >
-            {competition.namaPertandingan}
+            {competition.namaTurnamen}
           </h3>
 
           <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-ink/80">
             <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-brand/75" />
             <span className="truncate">
-              {competition.lokasiPertandingan || '-'}
+              {competition.lokasiTurnamen || '-'}
             </span>
           </p>
         </div>
@@ -542,7 +542,7 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
             <button
               type="button"
               onClick={() =>
-                navigate(`/laporan-kegiatan/${competition.uidPertandingan}`)
+                navigate(`/laporan-kegiatan/${competition.uidTurnamen}`)
               }
               className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-dark"
             >
@@ -565,8 +565,8 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
             <button
               type="button"
               onClick={() => onDelete(competition)}
-              aria-label="Hapus pertandingan"
-              title="Hapus pertandingan"
+              aria-label="Hapus turnamen"
+              title="Hapus turnamen"
               className="flex h-8 w-8 items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-100/70"
             >
               <Trash2 className="h-3.5 w-3.5" />

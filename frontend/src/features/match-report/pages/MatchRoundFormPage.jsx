@@ -141,8 +141,8 @@ export default function MatchRoundFormPage() {
   const availableRounds = report?.availableRounds || [];
   const noAvailableRound = !isEdit && availableRounds.length === 0;
 
-  const minDate = toDateInputValue(report?.pertandingan?.tanggalMulai);
-  const maxDate = toDateInputValue(report?.pertandingan?.tanggalBerakhir);
+  const minDate = toDateInputValue(report?.turnamen?.tanggalMulai);
+  const maxDate = toDateInputValue(report?.turnamen?.tanggalBerakhir);
 
   const setInfo = useMemo(() => {
     if (!report) return '';
@@ -620,22 +620,22 @@ export default function MatchRoundFormPage() {
           <div className="flex flex-col divide-y divide-line">
             <InfoRow
               label="Turnamen"
-              value={report.pertandingan?.namaPertandingan}
+              value={report.turnamen?.namaTurnamen}
             />
             <InfoRow
               label="Tanggal"
               value={formatDateRange(
-                report.pertandingan?.tanggalMulai,
-                report.pertandingan?.tanggalBerakhir,
+                report.turnamen?.tanggalMulai,
+                report.turnamen?.tanggalBerakhir,
               )}
             />
             <InfoRow
               label="Level"
-              value={report.pertandingan?.levelPertandingan}
+              value={report.turnamen?.levelTurnamen}
             />
             <InfoRow
               label="Lokasi"
-              value={report.pertandingan?.lokasiPertandingan}
+              value={report.turnamen?.lokasiTurnamen}
             />
             <InfoRow label="Atlet" value={setInfo} />
             <InfoRow

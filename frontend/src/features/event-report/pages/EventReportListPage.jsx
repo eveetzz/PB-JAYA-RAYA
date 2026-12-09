@@ -114,7 +114,7 @@ export default function EventReportListPage() {
               Laporan Pertandingan
             </h1>
             <p className="text-sm text-muted md:text-base">
-              Pilih pertandingan untuk melengkapi petugas dan kesimpulan.
+              Pilih turnamen untuk melengkapi petugas dan kesimpulan.
             </p>
           </div>
           <span className="self-start rounded bg-brand-light px-4 py-2 text-sm font-bold text-brand md:self-auto">
@@ -132,7 +132,7 @@ export default function EventReportListPage() {
       <div className="flex flex-col gap-3">
         <div className="max-w-md">
           <SearchInput
-            placeholder="Cari nama pertandingan atau lokasi..."
+            placeholder="Cari nama turnamen atau lokasi..."
             value={searchInput}
             onChange={setSearchInput}
           />
@@ -178,13 +178,13 @@ export default function EventReportListPage() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {events.map((event) => (
             <ReportCard
-              key={event.uidPertandingan}
+              key={event.uidTurnamen}
               event={event}
               onOpen={() =>
-                navigate(`/laporan-kegiatan/${event.uidPertandingan}`)
+                navigate(`/laporan-kegiatan/${event.uidTurnamen}`)
               }
               onPrint={() =>
-                navigate(`/laporan-kegiatan/${event.uidPertandingan}/cetak`)
+                navigate(`/laporan-kegiatan/${event.uidTurnamen}/cetak`)
               }
             />
           ))}
@@ -207,7 +207,7 @@ export default function EventReportListPage() {
 }
 
 function ReportCard({ event, onOpen, onPrint }) {
-  const levelTheme = getLevelTheme(event.levelPertandingan);
+  const levelTheme = getLevelTheme(event.levelTurnamen);
 
   return (
     <article
@@ -239,7 +239,7 @@ function ReportCard({ event, onOpen, onPrint }) {
             <span className="inline-flex items-center gap-1 truncate">
               <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-muted/75" />
               <span className="truncate">
-                {event.lokasiPertandingan || '-'}
+                {event.lokasiTurnamen || '-'}
               </span>
             </span>
           </p>
@@ -258,14 +258,14 @@ function ReportCard({ event, onOpen, onPrint }) {
           <h3
             className={`line-clamp-1 text-base md:text-lg font-bold tracking-tight text-ink transition-colors ${levelTheme.hoverText}`}
           >
-            {event.namaPertandingan}
+            {event.namaTurnamen}
           </h3>
 
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
             <span
               className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${levelTheme.badge}`}
             >
-              {event.levelPertandingan || '-'}
+              {event.levelTurnamen || '-'}
             </span>
             <span className="text-muted/50">•</span>
             <span className="inline-flex items-center gap-1 font-medium text-ink/80">

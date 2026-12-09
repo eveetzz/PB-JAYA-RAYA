@@ -44,10 +44,10 @@ export const addCompetition = async (data, userUid) => {
   return mapCompetition(created, toDateOnlyString(new Date()));
 };
 
-export const editCompetition = async (uidPertandingan, data, userUid) => {
-  const existing = await findCompetitionByUid(uidPertandingan);
+export const editCompetition = async (uidTurnamen, data, userUid) => {
+  const existing = await findCompetitionByUid(uidTurnamen);
   if (!existing) {
-    throw appError("Data pertandingan tidak ditemukan", 404);
+    throw appError("Data turnamen tidak ditemukan", 404);
   }
 
   const mergedStart = data.tanggalMulai ?? existing.tanggalMulai;
@@ -57,15 +57,15 @@ export const editCompetition = async (uidPertandingan, data, userUid) => {
     throw appError("Tanggal berakhir tidak boleh sebelum tanggal mulai", 400);
   }
 
-  const updated = await updateCompetition(uidPertandingan, data, userUid);
+  const updated = await updateCompetition(uidTurnamen, data, userUid);
   return mapCompetition(updated, toDateOnlyString(new Date()));
 };
 
-export const deleteCompetition = async (uidPertandingan, userUid) => {
-  const existing = await findCompetitionByUid(uidPertandingan);
+export const deleteCompetition = async (uidTurnamen, userUid) => {
+  const existing = await findCompetitionByUid(uidTurnamen);
   if (!existing) {
-    throw appError("Data pertandingan tidak ditemukan", 404);
+    throw appError("Data turnamen tidak ditemukan", 404);
   }
 
-  return softDeleteCompetition(uidPertandingan, userUid);
+  return softDeleteCompetition(uidTurnamen, userUid);
 };

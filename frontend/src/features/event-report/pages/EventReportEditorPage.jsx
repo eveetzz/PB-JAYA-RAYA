@@ -32,7 +32,7 @@ const sourceValue = (row) => {
 };
 
 export default function EventReportEditorPage() {
-  const { uidPertandingan } = useParams();
+  const { uidTurnamen } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const restoredDraft = location.state?.draft || null;
@@ -68,10 +68,10 @@ export default function EventReportEditorPage() {
 
       try {
         const [reportRes, competitionRes, optionsRes] = await Promise.all([
-          eventReportApi.fetchReport(uidPertandingan),
+          eventReportApi.fetchReport(uidTurnamen),
           competitionApi.fetchCompetitions({ status: 'semua', limit: 100 }),
           canManage
-            ? eventReportApi.fetchPetugasOptions(uidPertandingan)
+            ? eventReportApi.fetchPetugasOptions(uidTurnamen)
             : Promise.resolve(null),
         ]);
 
@@ -124,7 +124,7 @@ export default function EventReportEditorPage() {
     return () => {
       cancelled = true;
     };
-  }, [uidPertandingan, canManage, restoredDraft]);
+  }, [uidTurnamen, canManage, restoredDraft]);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -337,7 +337,7 @@ export default function EventReportEditorPage() {
     setSaving(true);
     setError('');
     try {
-      const res = await eventReportApi.saveReport(uidPertandingan, {
+      const res = await eventReportApi.saveReport(uidTurnamen, {
         petugas: buildPetugasPayload(),
         kesimpulan: conclusion,
       });
@@ -378,7 +378,7 @@ export default function EventReportEditorPage() {
       no: index + 1,
     }));
 
-    navigate(`/laporan-kegiatan/${uidPertandingan}/cetak`, {
+    navigate(`/laporan-kegiatan/${uidTurnamen}/cetak`, {
       state: {
         petugas: draftPetugas,
         kesimpulan: conclusion,
@@ -415,7 +415,7 @@ export default function EventReportEditorPage() {
 
   const meta = data?.meta || {};
   const competitionExists = competitions.some(
-    (item) => item.uidPertandingan === uidPertandingan,
+    (item) => item.uidTurnamen === uidTurnamen,
   );
 
   return (
@@ -468,34 +468,34 @@ export default function EventReportEditorPage() {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
-            <FieldLabel required>Nama Pertandingan</FieldLabel>
+            <FieldLabel required>Nama Turnamen</FieldLabel>
             <select
-              value={uidPertandingan}
+              value={uidTurnamen}
               onChange={(event) =>
                 navigate(`/laporan-kegiatan/${event.target.value}`)
               }
               className={controlClass}
             >
               {!competitionExists && (
-                <option value={uidPertandingan}>
-                  {meta.namaPertandingan}
+                <option value={uidTurnamen}>
+                  {meta.namaTurnamen}
                 </option>
               )}
               {competitions.map((competition) => (
                 <option
-                  key={competition.uidPertandingan}
-                  value={competition.uidPertandingan}
+                  key={competition.uidTurnamen}
+                  value={competition.uidTurnamen}
                 >
-                  {competition.namaPertandingan}
+                  {competition.namaTurnamen}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <FieldLabel>Lokasi Pertandingan</FieldLabel>
+            <FieldLabel>Lokasi Turnamen</FieldLabel>
             <input
               type="text"
-              value={meta.lokasiPertandingan || ''}
+              value={meta.lokasiTurnamen || ''}
               disabled
               className={controlClass}
             />

@@ -61,11 +61,11 @@ export default function MatchReportDetailPage() {
   const [deleting, setDeleting] = useState(false);
 
   const fromTournament = location.state?.from === 'tournament';
-  const tournamentUid = location.state?.uidPertandingan;
+  const tournamentUid = location.state?.uidTurnamen;
   const backPath = fromTournament
     ? tournamentUid
-      ? `/pertandingan/${tournamentUid}`
-      : '/pertandingan'
+      ? `/turnamen/${tournamentUid}`
+      : '/turnamen'
     : athleteId
       ? `/atlet/${athleteId}?tab=pertandingan`
       : '/laporan-pertandingan';
@@ -120,7 +120,7 @@ export default function MatchReportDetailPage() {
   }, [rounds, requestedRound]);
 
   const sectorMeta = getSectorMeta(report?.sektor);
-  const levelTheme = getLevelTheme(report?.pertandingan?.levelPertandingan);
+  const levelTheme = getLevelTheme(report?.turnamen?.levelTurnamen);
   const canAddRound = canManage && (report?.availableRounds || []).length > 0;
   const lastRound = getLastRound(rounds);
   const canDeleteRound =
@@ -227,7 +227,7 @@ export default function MatchReportDetailPage() {
                     state: fromTournament
                       ? {
                           from: 'tournament',
-                          uidPertandingan: tournamentUid,
+                          uidTurnamen: tournamentUid,
                         }
                       : undefined,
                   },
@@ -252,7 +252,7 @@ export default function MatchReportDetailPage() {
                     state: fromTournament
                       ? {
                           from: 'tournament',
-                          uidPertandingan: tournamentUid,
+                          uidTurnamen: tournamentUid,
                         }
                       : undefined,
                   },
@@ -291,7 +291,7 @@ export default function MatchReportDetailPage() {
                 <span
                   className={`rounded-md bg-white px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase shadow-2xs ${levelTheme.heroBadgeText}`}
                 >
-                  {report.pertandingan?.levelPertandingan || 'Turnamen'}
+                  {report.turnamen?.levelTurnamen || 'Turnamen'}
                 </span>
                 {/* <span className="text-xs font-medium text-white/95">
                   Laporan Pertandingan
@@ -299,7 +299,7 @@ export default function MatchReportDetailPage() {
               </div>
 
               <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold tracking-tight leading-snug text-white drop-shadow-xs">
-                {report.pertandingan?.namaPertandingan ||
+                {report.turnamen?.namaTurnamen ||
                   'Laporan Pertandingan'}
               </h1>
             </div>
@@ -309,13 +309,13 @@ export default function MatchReportDetailPage() {
             <span className="flex items-center gap-1.5 font-semibold text-white">
               <CalendarDays className="h-3.5 w-3.5 text-white" />
               {formatDateRange(
-                report.pertandingan?.tanggalMulai,
-                report.pertandingan?.tanggalBerakhir,
+                report.turnamen?.tanggalMulai,
+                report.turnamen?.tanggalBerakhir,
               )}
             </span>
             <span className="flex items-center gap-1.5 font-medium text-white/95">
               <MapPin className="h-3.5 w-3.5 text-white/90" />
-              {report.pertandingan?.lokasiPertandingan || '-'}
+              {report.turnamen?.lokasiTurnamen || '-'}
             </span>
           </div>
         </div>
@@ -434,7 +434,7 @@ export default function MatchReportDetailPage() {
                     state: fromTournament
                       ? {
                           from: 'tournament',
-                          uidPertandingan: tournamentUid,
+                          uidTurnamen: tournamentUid,
                         }
                       : undefined,
                   },

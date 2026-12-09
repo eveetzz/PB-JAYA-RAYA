@@ -3,12 +3,12 @@ import api from '../../../services/api';
 export const eventReportApi = {
   fetchReports: (params = {}) => api.get('/event-report', { params }),
 
-  fetchReport: (uidPertandingan) =>
-    api.get(`/event-report/${uidPertandingan}`),
+  fetchReport: (uidTurnamen) =>
+    api.get(`/event-report/${uidTurnamen}`),
 
-  fetchPetugasOptions: (uidPertandingan) =>
-    api.get(`/event-report/${uidPertandingan}/petugas-options`),
+  fetchPetugasOptions: (uidTurnamen) =>
+    api.get(`/event-report/${uidTurnamen}/petugas-options`),
 
-  saveReport: (uidPertandingan, payload) =>
-    api.put(`/event-report/${uidPertandingan}`, payload),
+  saveReport: (uidTurnamen, payload) =>
+    api.put(`/event-report/${uidTurnamen}`, payload),
 };

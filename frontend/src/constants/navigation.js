@@ -49,7 +49,7 @@ export const NAV_SECTIONS = [
       },
       {
         label: 'Turnamen',
-        path: '/pertandingan',
+        path: '/turnamen',
         icon: Swords,
         roles: [ROLES.ADMIN, ROLES.MANAJEMEN, ROLES.PELATIH, ROLES.OFFICIAL],
       },

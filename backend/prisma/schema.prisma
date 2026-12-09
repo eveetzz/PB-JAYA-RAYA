@@ -290,13 +290,13 @@ enum KelompokUsia {
   Dewasa
 }
 
-model MPertandingan {
-  uidPertandingan    String            @id @default(uuid())
-  namaPertandingan   String
-  tanggalMulai       DateTime          @db.Date
-  tanggalBerakhir    DateTime          @db.Date
-  levelPertandingan  LevelPertandingan
-  lokasiPertandingan String
+model MTurnamen {
+  uidTurnamen    String            @id @default(uuid())
+  namaTurnamen   String
+  tanggalMulai   DateTime          @db.Date
+  tanggalBerakhir DateTime         @db.Date
+  levelTurnamen  LevelPertandingan
+  lokasiTurnamen String
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -305,20 +305,20 @@ model MPertandingan {
   updatedBy String
   deletedBy String?
 
-  historiList     THistoriPertandingan[] @relation("PertandinganHistori")
-  petugasLaporan  RPetugasLaporan[]      @relation("PertandinganPetugasLaporan")
-  laporanKegiatan TLaporanKegiatan?      @relation("PertandinganLaporanKegiatan")
+  historiList     THistoriPertandingan[] @relation("TurnamenHistori")
+  petugasLaporan  RPetugasLaporan[]      @relation("TurnamenPetugasLaporan")
+  laporanKegiatan TLaporanKegiatan?      @relation("TurnamenLaporanKegiatan")
 
   @@index([tanggalMulai])
   @@index([tanggalBerakhir])
-  @@index([levelPertandingan])
+  @@index([levelTurnamen])
 }
 
 model THistoriPertandingan {
   uidHistori      String             @id @default(uuid())
   uidAtlet        String
   uidPartnerAtlet String?
-  uidPertandingan String
+  uidTurnamen     String
   sektor          SektorPertandingan
   kelompokUsia    KelompokUsia
 
@@ -331,13 +331,13 @@ model THistoriPertandingan {
 
   atlet        MAtlet               @relation("AtletHistoriPertandingan", fields: [uidAtlet], references: [uidAtlet])
   partnerAtlet MAtlet?              @relation("PartnerHistoriPertandingan", fields: [uidPartnerAtlet], references: [uidAtlet])
-  pertandingan MPertandingan        @relation("PertandinganHistori", fields: [uidPertandingan], references: [uidPertandingan])
+  turnamen     MTurnamen            @relation("TurnamenHistori", fields: [uidTurnamen], references: [uidTurnamen])
   babakList    TBabakPertandingan[] @relation("HistoriBabak")
 
-  @@unique([uidPertandingan, uidAtlet, sektor])
+  @@unique([uidTurnamen, uidAtlet, sektor])
   @@index([uidAtlet])
   @@index([uidPartnerAtlet])
-  @@index([uidPertandingan])
+  @@index([uidTurnamen])
   @@index([sektor])
   @@index([kelompokUsia])
 }
@@ -378,7 +378,7 @@ model TBabakPertandingan {
 
 model RPetugasLaporan {
   uidPetugasLaporan String  @id @default(uuid()) @db.VarChar(36)
-  uidPertandingan   String  @db.VarChar(36)
+  uidTurnamen       String  @db.VarChar(36)
   uidPelatih        String? @db.VarChar(36)
   uidOfficial       String? @db.VarChar(36)
 
@@ -393,18 +393,18 @@ model RPetugasLaporan {
   updatedBy String    @db.VarChar(36)
   deletedBy String?   @db.VarChar(36)
 
-  pertandingan MPertandingan @relation("PertandinganPetugasLaporan", fields: [uidPertandingan], references: [uidPertandingan])
-  pelatih      MPelatih?     @relation("PelatihPetugasLaporan", fields: [uidPelatih], references: [uidPelatih])
-  official     MOfficial?    @relation("OfficialPetugasLaporan", fields: [uidOfficial], references: [uidOfficial])
+  turnamen  MTurnamen   @relation("TurnamenPetugasLaporan", fields: [uidTurnamen], references: [uidTurnamen])
+  pelatih   MPelatih?   @relation("PelatihPetugasLaporan", fields: [uidPelatih], references: [uidPelatih])
+  official  MOfficial?  @relation("OfficialPetugasLaporan", fields: [uidOfficial], references: [uidOfficial])
 
-  @@index([uidPertandingan, urutan])
+  @@index([uidTurnamen, urutan])
   @@index([uidPelatih])
   @@index([uidOfficial])
 }
 
 model TLaporanKegiatan {
   uidLaporanKegiatan String @id @default(uuid()) @db.VarChar(36)
-  uidPertandingan    String @unique @db.VarChar(36)
+  uidTurnamen        String @unique @db.VarChar(36)
   kesimpulan         String @db.Text
 
   createdAt DateTime @default(now())
@@ -412,9 +412,9 @@ model TLaporanKegiatan {
   createdBy String   @db.VarChar(36)
   updatedBy String   @db.VarChar(36)
 
-  pertandingan MPertandingan @relation("PertandinganLaporanKegiatan", fields: [uidPertandingan], references: [uidPertandingan])
+  turnamen MTurnamen @relation("TurnamenLaporanKegiatan", fields: [uidTurnamen], references: [uidTurnamen])
 
-  @@index([uidPertandingan])
+  @@index([uidTurnamen])
 }
 
 // ---------------------------------------------------------------------------

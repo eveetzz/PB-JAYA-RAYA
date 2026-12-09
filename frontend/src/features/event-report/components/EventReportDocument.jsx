@@ -54,22 +54,22 @@ export default function EventReportDocument({ data }) {
 
       <div className="report-title">
         <h1>LAPORAN KEGIATAN</h1>
-        <h2>{meta.namaPertandingan?.toUpperCase()}</h2>
+        <h2>{meta.namaTurnamen?.toUpperCase()}</h2>
         <p>({meta.tahunKegiatan || meta.tahunDokumen})</p>
       </div>
 
       <section className="report-meta">
         <div className="report-meta-row">
           <span>Nama Event</span>
-          <span>: {meta.namaPertandingan}</span>
+          <span>: {meta.namaTurnamen}</span>
         </div>
         <div className="report-meta-row">
           <span>Tanggal Kegiatan</span>
           <span>: {meta.tanggalTeks}</span>
         </div>
         <div className="report-meta-row">
-          <span>Level Pertandingan</span>
-          <span>: {meta.levelPertandingan}</span>
+          <span>Level Turnamen</span>
+          <span>: {meta.levelTurnamen}</span>
         </div>
       </section>
 

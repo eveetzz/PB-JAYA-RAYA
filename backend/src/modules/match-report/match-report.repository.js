@@ -12,7 +12,7 @@ const athleteSelect = {
 };
 
 const reportInclude = {
-  pertandingan: true,
+  turnamen: true,
   atlet: { select: athleteSelect },
   partnerAtlet: { select: athleteSelect },
   babakList: {
@@ -31,9 +31,9 @@ export const findAthleteByUid = async (uidAtlet) => {
   });
 };
 
-export const findCompetitionByUid = async (uidPertandingan) => {
-  return prisma.mPertandingan.findFirst({
-    where: { uidPertandingan, deletedAt: null },
+export const findCompetitionByUid = async (uidTurnamen) => {
+  return prisma.mTurnamen.findFirst({
+    where: { uidTurnamen, deletedAt: null },
   });
 };
 
@@ -42,7 +42,7 @@ const participantFilter = (uidAtlet) => ({
 });
 
 export const findExistingReport = async ({
-  uidPertandingan,
+  uidTurnamen,
   uidAtlet,
   uidPartnerAtlet,
   sektor,
@@ -60,7 +60,7 @@ export const findExistingReport = async ({
 
   return prisma.tHistoriPertandingan.findFirst({
     where: {
-      uidPertandingan,
+      uidTurnamen,
       sektor,
       deletedAt: null,
       OR: pairs,
@@ -84,7 +84,7 @@ export const findReportByUid = async (uidHistori) => {
 
 const buildReportWhere = ({
   athleteId,
-  uidPertandingan,
+  uidTurnamen,
   search,
   sektor,
   kelompokUsia,
@@ -96,38 +96,38 @@ const buildReportWhere = ({
     and.push(participantFilter(athleteId));
   }
 
-  if (uidPertandingan) {
-    and.push({ uidPertandingan });
+  if (uidTurnamen) {
+    and.push({ uidTurnamen });
   }
 
   if (search) {
     and.push({
       OR: [
         {
-          pertandingan: {
+          turnamen: {
             is: {
-              namaPertandingan: { contains: search, mode: "insensitive" },
+              namaTurnamen: { contains: search },
             },
           },
         },
         {
-          pertandingan: {
+          turnamen: {
             is: {
-              lokasiPertandingan: { contains: search, mode: "insensitive" },
+              lokasiTurnamen: { contains: search },
             },
           },
         },
         {
           atlet: {
             is: {
-              namaLengkap: { contains: search, mode: "insensitive" },
+              namaLengkap: { contains: search },
             },
           },
         },
         {
           partnerAtlet: {
             is: {
-              namaLengkap: { contains: search, mode: "insensitive" },
+              namaLengkap: { contains: search },
             },
           },
         },
@@ -136,11 +136,10 @@ const buildReportWhere = ({
             some: {
               deletedAt: null,
               OR: [
-                { namaLawan: { contains: search, mode: "insensitive" } },
+                { namaLawan: { contains: search } },
                 {
                   namaPasanganLawan: {
                     contains: search,
-                    mode: "insensitive",
                   },
                 },
               ],
@@ -153,7 +152,7 @@ const buildReportWhere = ({
 
   if (level) {
     and.push({
-      pertandingan: { is: { levelPertandingan: level, deletedAt: null } },
+      turnamen: { is: { levelTurnamen: level, deletedAt: null } },
     });
   }
 
@@ -168,7 +167,7 @@ const buildReportWhere = ({
 export const getReports = async (query = {}, athleteId = null) => {
   const {
     search,
-    uidPertandingan,
+    uidTurnamen,
     sektor,
     kelompokUsia,
     level,
@@ -180,7 +179,7 @@ export const getReports = async (query = {}, athleteId = null) => {
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 6));
   const where = buildReportWhere({
     athleteId,
-    uidPertandingan,
+    uidTurnamen,
     search,
     sektor,
     kelompokUsia,

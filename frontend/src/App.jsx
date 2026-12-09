@@ -32,9 +32,9 @@ import SettingsPage from './features/settings/pages/SettingsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function OldEventReportRedirect() {
-  const { uidPertandingan } = useParams();
+  const { uidTurnamen } = useParams();
   return (
-    <Navigate to={`/laporan-kegiatan/${uidPertandingan}`} replace />
+    <Navigate to={`/laporan-kegiatan/${uidTurnamen}`} replace />
   );
 }
 
@@ -164,7 +164,7 @@ function App() {
               }
             />
             <Route
-              path="/pertandingan"
+              path="/turnamen"
               element={
                 <ProtectedRoute
                   allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
@@ -174,7 +174,7 @@ function App() {
               }
             />
             <Route
-              path="/pertandingan/:uidPertandingan"
+              path="/turnamen/:uidTurnamen"
               element={
                 <ProtectedRoute
                   allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
@@ -184,7 +184,7 @@ function App() {
               }
             />
             <Route
-              path="/pertandingan/:uidPertandingan/laporan/tambah"
+              path="/turnamen/:uidTurnamen/laporan/tambah"
               element={
                 <ProtectedRoute
                   allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
@@ -242,7 +242,7 @@ function App() {
               }
             />
             <Route
-              path="/laporan-kegiatan/:uidPertandingan"
+              path="/laporan-kegiatan/:uidTurnamen"
               element={
                 <ProtectedRoute
                   allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
@@ -308,7 +308,7 @@ function App() {
 
           {/* Halaman cetak tanpa layout admin */}
           <Route
-            path="/laporan-kegiatan/:uidPertandingan/cetak"
+            path="/laporan-kegiatan/:uidTurnamen/cetak"
             element={
               <ProtectedRoute
                 allowedRoles={['Admin', 'Manajemen', 'Pelatih', 'Official']}
@@ -318,7 +318,7 @@ function App() {
             }
           />
           <Route
-            path="/pertandingan/:uidPertandingan/cetak"
+            path="/turnamen/:uidTurnamen/cetak"
             element={<OldEventReportRedirect />}
           />
 
