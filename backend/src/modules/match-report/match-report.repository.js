@@ -68,9 +68,36 @@ export const findExistingReport = async ({
   });
 };
 
-export const createReport = async (data) => {
-  return prisma.tHistoriPertandingan.create({
+export const createReport = async (data, client = prisma) => {
+  return client.tHistoriPertandingan.create({
     data,
+    include: reportInclude,
+  });
+};
+
+export const withTransaction = (fn) => prisma.$transaction(fn);
+
+export const findAthletesByNames = async (names = []) => {
+  const unique = [...new Set(names.filter(Boolean))];
+  if (!unique.length) return [];
+
+  return prisma.mAtlet.findMany({
+    where: {
+      deletedAt: null,
+      namaLengkap: { in: unique },
+    },
+    select: {
+      uidAtlet: true,
+      namaLengkap: true,
+      jenisKelamin: true,
+      statusAtlet: true,
+    },
+  });
+};
+
+export const findReportsByTurnamen = async (uidTurnamen) => {
+  return prisma.tHistoriPertandingan.findMany({
+    where: { uidTurnamen, deletedAt: null },
     include: reportInclude,
   });
 };
@@ -219,12 +246,12 @@ export const findRoundByUid = async (uidHistori, uidBabak) => {
   });
 };
 
-export const createRound = async (data) => {
+export const createRound = async (data, client = prisma) => {
   const { uidHistori, babak, ...rest } = data;
 
   // Baris soft-delete tetap memegang unique (uidHistori, babak).
   // Saat babak yang pernah dihapus diinput ulang, hidupkan kembali baris itu.
-  return prisma.tBabakPertandingan.upsert({
+  return client.tBabakPertandingan.upsert({
     where: { uidHistori_babak: { uidHistori, babak } },
     create: data,
     update: {

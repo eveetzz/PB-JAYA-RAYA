@@ -16,15 +16,24 @@ import {
   createReport,
   createRound,
   findAthleteByUid,
+  findAthletesByNames,
   findCompetitionByUid,
   findExistingReport,
   findReportByUid,
+  findReportsByTurnamen,
   findRoundByUid,
   findUsersByIds,
   getReports,
   softDeleteRound,
   updateRound,
+  withTransaction,
 } from "./match-report.repository.js";
+import {
+  MATCH_REPORT_COLUMN_LABELS,
+  generateMatchReportTemplate,
+  parseMatchReportWorkbook,
+  validateMatchReportRows,
+} from "./match-report.importer.js";
 
 const ADMIN_ROLES = new Set(["Admin", "Manajemen"]);
 
@@ -184,50 +193,54 @@ export const fetchReportDetailByUid = async (uidHistori, user) => {
   return loadDetail(uidHistori, contextUid);
 };
 
-const validatePartner = (athlete, partner, sektor) => {
+const partnerError = (athlete, partner, sektor) => {
   const meta = getSectorMeta(sektor);
-  if (!meta) {
-    throw appError("Sektor pertandingan tidak valid", 400);
-  }
+  if (!meta) return "Sektor pertandingan tidak valid";
 
   const requiredGender = meta.gender;
 
   if (requiredGender === "Putra" && athlete.jenisKelamin !== "L") {
-    throw appError("Sektor ini hanya untuk atlet putra", 400);
+    return "Sektor ini hanya untuk atlet putra";
   }
 
   if (requiredGender === "Putri" && athlete.jenisKelamin !== "P") {
-    throw appError("Sektor ini hanya untuk atlet putri", 400);
+    return "Sektor ini hanya untuk atlet putri";
   }
 
   const doubles = isDoublesSector(sektor);
 
   if (!doubles && partner) {
-    throw appError("Sektor tunggal tidak boleh memiliki pasangan", 400);
+    return "Sektor tunggal tidak boleh memiliki pasangan";
   }
 
   if (doubles && !partner) {
-    throw appError("Sektor ganda wajib memilih pasangan", 400);
+    return "Sektor ganda wajib memilih pasangan";
   }
 
   if (!partner) return null;
 
   if (partner.uidAtlet === athlete.uidAtlet) {
-    throw appError("Pasangan tidak boleh sama dengan atlet utama", 400);
+    return "Pasangan tidak boleh sama dengan atlet utama";
   }
 
   if (requiredGender === "Campuran" && partner.jenisKelamin === athlete.jenisKelamin) {
-    throw appError("Ganda campuran wajib berpasangan putra dan putri", 400);
+    return "Ganda campuran wajib berpasangan putra dan putri";
   }
 
   if (requiredGender === "Putra" && partner.jenisKelamin !== "L") {
-    throw appError("Pasangan sektor putra harus atlet putra", 400);
+    return "Pasangan sektor putra harus atlet putra";
   }
 
   if (requiredGender === "Putri" && partner.jenisKelamin !== "P") {
-    throw appError("Pasangan sektor putri harus atlet putri", 400);
+    return "Pasangan sektor putri harus atlet putri";
   }
 
+  return null;
+};
+
+const validatePartner = (athlete, partner, sektor) => {
+  const message = partnerError(athlete, partner, sektor);
+  if (message) throw appError(message, 400);
   return partner;
 };
 
@@ -551,3 +564,391 @@ export const deleteReportRound = async (uidHistori, uidBabak, user) => {
 };
 
 export const isReportManager = (user) => ADMIN_ROLES.has(user.role);
+
+const normalizeNameKey = (value) =>
+  String(value || "").trim().toLowerCase();
+
+const pairKeyOf = (uidAtlet, uidPartnerAtlet) =>
+  [uidAtlet, uidPartnerAtlet || "-"].sort().join("|");
+
+const groupKeyOf = (uidAtlet, uidPartnerAtlet, sektor) =>
+  `${pairKeyOf(uidAtlet, uidPartnerAtlet)}|${sektor}`;
+
+const buildRoundPayload = (row) => {
+  const base = {
+    babak: row.babak,
+    tanggalBabak: null,
+    namaLawan: row.lawan,
+    namaPasanganLawan: null,
+    asalKlubLawan: row.asalKlubLawan || null,
+    catatan: "",
+  };
+
+  if (row.isBye) {
+    return {
+      ...base,
+      hasil: "Menang",
+      skorSet1Kita: null,
+      skorSet1Lawan: null,
+      skorSet2Kita: null,
+      skorSet2Lawan: null,
+      skorSet3Kita: null,
+      skorSet3Lawan: null,
+    };
+  }
+
+  if (row.isWalkover) {
+    // Lawan WO: kita menang. Skor 21-0 dipakai agar laporan tetap eksplisit.
+    return {
+      ...base,
+      catatan: "Menang WO",
+      hasil: "Menang",
+      skorSet1Kita: 21,
+      skorSet1Lawan: 0,
+      skorSet2Kita: 21,
+      skorSet2Lawan: 0,
+      skorSet3Kita: null,
+      skorSet3Lawan: null,
+    };
+  }
+
+  const resolved = resolveRoundResult(row.skor);
+  return {
+    ...base,
+    hasil: resolved.hasil,
+    skorSet1Kita: resolved.skorSet1Kita,
+    skorSet1Lawan: resolved.skorSet1Lawan,
+    skorSet2Kita: resolved.skorSet2Kita,
+    skorSet2Lawan: resolved.skorSet2Lawan,
+    skorSet3Kita: resolved.skorSet3Kita,
+    skorSet3Lawan: resolved.skorSet3Lawan,
+  };
+};
+
+export const importExcelReports = async (file, uidTurnamen, user, { dryRun }) => {
+  if (!file) {
+    throw appError("File Excel wajib diunggah", 400);
+  }
+
+  const turnamen = await findCompetitionByUid(uidTurnamen);
+  if (!turnamen) {
+    throw appError("Data turnamen tidak ditemukan", 404);
+  }
+
+  let parsed;
+  try {
+    parsed = await parseMatchReportWorkbook(file.buffer);
+  } catch {
+    throw appError(
+      "File tidak dapat dibaca. Pastikan format .xlsx dan gunakan template yang disediakan",
+      400,
+    );
+  }
+
+  if (parsed.missingColumns?.length) {
+    const labels = parsed.missingColumns.map(
+      (key) => MATCH_REPORT_COLUMN_LABELS[key] || key,
+    );
+    throw appError(`Kolom wajib tidak ditemukan: ${labels.join(", ")}`, 400);
+  }
+
+  const { valid, errors } = validateMatchReportRows(parsed.rows);
+
+  const names = [
+    ...new Set(
+      valid
+        .flatMap((row) => [row.namaAtlet, row.namaPasangan])
+        .filter(Boolean),
+    ),
+  ];
+
+  const athletes = await findAthletesByNames(names);
+  const athleteByName = new Map();
+  athletes.forEach((athlete) => {
+    const key = normalizeNameKey(athlete.namaLengkap);
+    const list = athleteByName.get(key) || [];
+    list.push(athlete);
+    athleteByName.set(key, list);
+  });
+
+  const resolveAthlete = (nama, rowNumber, fieldLabel) => {
+    const matches = athleteByName.get(normalizeNameKey(nama)) || [];
+    if (!matches.length) {
+      errors.push({
+        row: rowNumber,
+        field: fieldLabel,
+        message: `Nama atlet "${nama}" tidak ditemukan`,
+        value: nama,
+      });
+      return null;
+    }
+    if (matches.length > 1) {
+      errors.push({
+        row: rowNumber,
+        field: fieldLabel,
+        message: `Nama atlet "${nama}" cocok dengan lebih dari satu atlet aktif. Perbaiki data atlet terlebih dahulu`,
+        value: nama,
+      });
+      return null;
+    }
+    return matches[0];
+  };
+
+  const groups = new Map();
+
+  valid.forEach((row) => {
+    const atlet = resolveAthlete(
+      row.namaAtlet,
+      row.row,
+      MATCH_REPORT_COLUMN_LABELS.namaAtletPasangan,
+    );
+    if (!atlet) return;
+
+    let pasangan = null;
+    if (row.namaPasangan) {
+      pasangan = resolveAthlete(
+        row.namaPasangan,
+        row.row,
+        MATCH_REPORT_COLUMN_LABELS.namaAtletPasangan,
+      );
+      if (!pasangan) return;
+    }
+
+    if (atlet.statusAtlet !== "Aktif") {
+      errors.push({
+        row: row.row,
+        field: MATCH_REPORT_COLUMN_LABELS.namaAtletPasangan,
+        message: `Atlet "${row.namaAtlet}" berstatus ${atlet.statusAtlet} dan tidak dapat diimpor`,
+        value: row.namaAtlet,
+      });
+      return;
+    }
+
+    if (pasangan && pasangan.statusAtlet !== "Aktif") {
+      errors.push({
+        row: row.row,
+        field: MATCH_REPORT_COLUMN_LABELS.namaAtletPasangan,
+        message: `Pasangan "${row.namaPasangan}" berstatus ${pasangan.statusAtlet} dan tidak dapat diimpor`,
+        value: row.namaPasangan,
+      });
+      return;
+    }
+
+    const partnerMessage = partnerError(atlet, pasangan, row.sektor);
+    if (partnerMessage) {
+      errors.push({
+        row: row.row,
+        field: MATCH_REPORT_COLUMN_LABELS.sektor,
+        message: partnerMessage,
+        value: row.sektor,
+      });
+      return;
+    }
+
+    const key = groupKeyOf(atlet.uidAtlet, pasangan?.uidAtlet, row.sektor);
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        uidAtlet: atlet.uidAtlet,
+        uidPartnerAtlet: pasangan?.uidAtlet || null,
+        sektor: row.sektor,
+        kelompokUsia: row.kelompokUsia,
+        rows: [],
+      });
+    }
+    groups.get(key).rows.push({ ...row, atlet, pasangan });
+  });
+
+  // Duplikat babak di dalam satu grup.
+  groups.forEach((group) => {
+    const seen = new Map();
+    const unique = [];
+    group.rows.forEach((row) => {
+      if (seen.has(row.babak)) {
+        errors.push({
+          row: row.row,
+          field: MATCH_REPORT_COLUMN_LABELS.round,
+          message: `Babak ${row.babak} duplikat dalam satu grup (sudah ada di baris ${seen.get(
+            row.babak,
+          )})`,
+          value: row.babak,
+        });
+        return;
+      }
+      seen.set(row.babak, row.row);
+      unique.push(row);
+    });
+    group.rows = unique.sort(
+      (a, b) => ROUND_ORDER.indexOf(a.babak) - ROUND_ORDER.indexOf(b.babak),
+    );
+  });
+
+  const existingReports = await findReportsByTurnamen(uidTurnamen);
+  const existingByGroup = new Map();
+  // Unique DB hanya (uidTurnamen, uidAtlet, sektor), jadi atlet yang sama
+  // dengan pasangan berbeda tidak bisa dibuat sebagai laporan kedua.
+  const existingByAthleteSector = new Map();
+
+  existingReports.forEach((report) => {
+    existingByGroup.set(
+      groupKeyOf(report.uidAtlet, report.uidPartnerAtlet, report.sektor),
+      report,
+    );
+    [report.uidAtlet, report.uidPartnerAtlet]
+      .filter(Boolean)
+      .forEach((uidAtlet) => {
+        existingByAthleteSector.set(`${uidAtlet}|${report.sektor}`, report);
+      });
+  });
+
+  const plans = [];
+  let reportsToCreate = 0;
+  let roundsToAdd = 0;
+
+  groups.forEach((group) => {
+    const existing = existingByGroup.get(group.key) || null;
+
+    if (!existing) {
+      const conflict = [group.uidAtlet, group.uidPartnerAtlet]
+        .filter(Boolean)
+        .map((uidAtlet) =>
+          existingByAthleteSector.get(`${uidAtlet}|${group.sektor}`),
+        )
+        .find(Boolean);
+
+      if (conflict) {
+        errors.push({
+          row: group.rows[0].row,
+          field: MATCH_REPORT_COLUMN_LABELS.namaAtletPasangan,
+          message:
+            "Laporan untuk atlet dan sektor ini sudah ada dengan pasangan berbeda",
+          value: group.rows[0].namaAtlet,
+        });
+        return;
+      }
+    }
+
+    const simulated = existing ? sortRounds(existing.babakList) : [];
+    const plannedRounds = [];
+    let groupError = false;
+
+    for (const row of group.rows) {
+      const available = getAvailableRounds(simulated);
+      if (!available.includes(row.babak)) {
+        const last = getLastRound(simulated);
+        const reason =
+          last && last.hasil !== "Menang"
+            ? `Babak setelah ${last.hasil} tidak diizinkan`
+            : `Babak ${row.babak} bukan babak berikutnya. Tersedia: ${
+                available.join(", ") || "tidak ada"
+              }`;
+        errors.push({
+          row: row.row,
+          field: MATCH_REPORT_COLUMN_LABELS.round,
+          message: reason,
+          value: row.babak,
+        });
+        groupError = true;
+        break;
+      }
+
+      let payload;
+      try {
+        payload = buildRoundPayload(row);
+      } catch (error) {
+        errors.push({
+          row: row.row,
+          field: MATCH_REPORT_COLUMN_LABELS.skorSet1,
+          message: error.message,
+          value: null,
+        });
+        groupError = true;
+        break;
+      }
+
+      plannedRounds.push(payload);
+      simulated.push({ babak: payload.babak, hasil: payload.hasil });
+    }
+
+    if (groupError || !plannedRounds.length) return;
+
+    if (!existing) reportsToCreate += 1;
+    roundsToAdd += plannedRounds.length;
+    plans.push({ group, existing, rounds: plannedRounds });
+  });
+
+  const errorRows = new Set(errors.map((item) => item.row));
+
+  const result = {
+    dryRun: Boolean(dryRun),
+    totalRows: parsed.rows.length,
+    validRows: Math.max(0, parsed.rows.length - errorRows.size),
+    invalidRows: errorRows.size,
+    reportsToCreate,
+    roundsToAdd,
+    errors,
+  };
+
+  if (dryRun) {
+    return result;
+  }
+
+  if (errors.length) {
+    throw appError(
+      "Import dibatalkan: masih terdapat baris yang tidak valid. Perbaiki file lalu cek ulang",
+      422,
+    );
+  }
+
+  if (!plans.length) {
+    throw appError("Tidak ada baris untuk diimport", 400);
+  }
+
+  const created = await withTransaction(async (tx) => {
+    let reportCount = 0;
+    let roundCount = 0;
+
+    for (const plan of plans) {
+      let uidHistori = plan.existing?.uidHistori;
+
+      if (!uidHistori) {
+        const report = await createReport(
+          {
+            uidAtlet: plan.group.uidAtlet,
+            uidPartnerAtlet: plan.group.uidPartnerAtlet,
+            uidTurnamen,
+            sektor: plan.group.sektor,
+            kelompokUsia: plan.group.kelompokUsia,
+            createdBy: user.uidUser,
+            updatedBy: user.uidUser,
+          },
+          tx,
+        );
+        uidHistori = report.uidHistori;
+        reportCount += 1;
+      }
+
+      for (const payload of plan.rounds) {
+        await createRound(
+          {
+            ...payload,
+            uidHistori,
+            createdBy: user.uidUser,
+            updatedBy: user.uidUser,
+          },
+          tx,
+        );
+        roundCount += 1;
+      }
+    }
+
+    return { reportsCreated: reportCount, roundsCreated: roundCount };
+  });
+
+  return { ...result, ...created };
+};
+
+export const downloadMatchReportTemplate = async () => {
+  return generateMatchReportTemplate();
+};
+

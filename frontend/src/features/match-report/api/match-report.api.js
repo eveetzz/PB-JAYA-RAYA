@@ -23,4 +23,13 @@ export const matchReportApi = {
 
   deleteRound: (uidHistori, uidBabak) =>
     api.delete(`/match-report/${uidHistori}/round/${uidBabak}`),
+
+  // dryRun true = cek data saja, false = simpan
+  importExcel: (formData) =>
+    api.post('/match-report/import-excel', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+
+  downloadImportTemplate: () =>
+    api.get('/match-report/import-template', { responseType: 'blob' }),
 };

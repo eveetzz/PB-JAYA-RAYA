@@ -2,13 +2,16 @@ import {
   addReport,
   addReportRound,
   deleteReportRound,
+  downloadMatchReportTemplate,
   editReportRound,
   fetchAthleteReports,
   fetchReportDetail,
   fetchReportDetailByUid,
   fetchReports,
+  importExcelReports,
 } from "./match-report.service.js";
 import { successResponse } from "../../utils/errorResponse.js";
+import { appError } from "../../utils/errorHandler.js";
 import { HTTP_STATUS } from "../../templates/http.template.js";
 
 export const fetchReportsController = async (req, res, next) => {
@@ -139,6 +142,54 @@ export const deleteReportRoundController = async (req, res, next) => {
       "Babak pertandingan berhasil dihapus",
       HTTP_STATUS.OK,
     );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const importMatchReportController = async (req, res, next) => {
+  try {
+    const dryRun = String(req.body?.dryRun ?? req.query?.dryRun) !== "false";
+    const uidTurnamen = req.body?.uidTurnamen || req.query?.uidTurnamen;
+
+    if (!uidTurnamen) {
+      throw appError("Turnamen wajib dipilih", 400);
+    }
+
+    const data = await importExcelReports(
+      req.file,
+      uidTurnamen,
+      req.user,
+      { dryRun },
+    );
+
+    return successResponse(
+      res,
+      data,
+      dryRun
+        ? "Cek data selesai"
+        : `Berhasil mengimport ${data.reportsCreated} laporan dan ${data.roundsCreated} babak`,
+      HTTP_STATUS.OK,
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const downloadMatchReportTemplateController = async (req, res, next) => {
+  try {
+    const buffer = await downloadMatchReportTemplate();
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="template-import-laporan-pertandingan.xlsx"',
+    );
+
+    return res.send(buffer);
   } catch (error) {
     next(error);
   }

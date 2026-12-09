@@ -17,7 +17,7 @@ Dokumen ini mencatat urutan rencana pengembangan modul aplikasi **PB Jaya Raya**
 | `MS-07` | **Tes Fisik** | ✅ Completed | [`docs/milestones/07-physical-test.md`](./07-physical-test.md) |
 | `MS-08` | **Ranking** | ✅ Completed (uji UI manual menyusul) | [`docs/milestones/08-ranking.md`](./08-ranking.md) |
 | `MS-09` | **Migrasi Database PostgreSQL → MySQL** | ✅ Completed | [`docs/milestones/09-postgresql-to-mysql-migration.md`](./09-postgresql-to-mysql-migration.md) |
-| `MS-10` | **Rename Master Turnamen & Import Excel Laporan Pertandingan** | 🔄 Rename selesai; import Excel dalam rencana | [`docs/milestones/10-turnamen-rename-dan-import-excel.md`](./10-turnamen-rename-dan-import-excel.md) |
+| `MS-10` | **Rename Master Turnamen & Import Excel Laporan Pertandingan** | ✅ Completed (uji UI manual menyusul) | [`docs/milestones/10-turnamen-rename-dan-import-excel.md`](./10-turnamen-rename-dan-import-excel.md) |
 
 ---
 

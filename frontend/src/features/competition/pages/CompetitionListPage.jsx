@@ -462,14 +462,19 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
   const levelTheme = getLevelTheme(competition.levelTurnamen);
 
   const openReports = () => {
-    if (canManage) return;
     navigate(`/turnamen/${competition.uidTurnamen}`, {
       state: { competition },
     });
   };
 
+  // Klik pada tombol footer (cetak/edit/hapus) tidak boleh ikut membuka laporan.
+  const handleCardClick = (event) => {
+    if (event.target.closest('button')) return;
+    openReports();
+  };
+
   const handleCardKeyDown = (event) => {
-    if (canManage) return;
+    if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       openReports();
@@ -478,11 +483,11 @@ function CompetitionCard({ competition, canManage, onEdit, onDelete }) {
 
   return (
     <article
-      role={canManage ? undefined : 'button'}
-      tabIndex={canManage ? undefined : 0}
-      onClick={canManage ? undefined : openReports}
-      onKeyDown={canManage ? undefined : handleCardKeyDown}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 ${levelTheme.hoverBorder} hover:shadow-md ${canManage ? '' : 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/20'}`}
+      role="button"
+      tabIndex={0}
+      onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 ${levelTheme.hoverBorder} hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/20`}
     >
       {/* Aksen garis vertikal klub di sisi kiri */}
       <div

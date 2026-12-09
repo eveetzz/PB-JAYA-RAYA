@@ -1,6 +1,6 @@
 # MS-10 — Rename Master Turnamen & Import Excel Laporan Pertandingan
 
-Status: 🔄 Sebagian selesai (rename ✅, perbaikan pencarian ✅, import Excel 📋 rencana)
+Status: ✅ Selesai (uji UI manual menyusul)
 
 Milestone ini mencatat dua pekerjaan yang saling terkait: penyeragaman istilah
 **Turnamen** pada data master, dan rencana input massal laporan pertandingan
@@ -24,8 +24,10 @@ lewat file Excel.
 
 ### Rencana
 
-- Endpoint import Excel laporan pertandingan per turnamen.
-- Modal upload + dry-run di halaman detail turnamen.
+- ~~Endpoint import Excel laporan pertandingan per turnamen.~~
+- ~~Modal upload + dry-run di halaman detail turnamen.~~
+
+Keduanya sudah diimplementasi pada milestone ini.
 
 ---
 
@@ -144,8 +146,14 @@ Nama Atlet / Pasangan | Sektor | Usia | Lawan | Asal Klub Lawan | Round | Skor S
 ### Keputusan
 
 - **Identitas atlet memakai nama saja**, dicocokkan persis setelah trim dan
-  case-insensitive. Baris ditolak bila nama tidak ditemukan atau duplikat.
+  case-insensitive. Baris ditolak bila nama tidak ditemukan atau cocok dengan
+  lebih dari satu atlet aktif.
+- **Nama atlet dan pasangan berada di satu sel**, dipisah garis miring.
+  Contoh `Andi / Budi`. Tanpa garis miring berarti sektor tunggal.
 - **Bye dianggap Menang** tanpa skor. Skor `0` pada baris Bye diabaikan.
+- **`WO` pada kolom skor berarti lawan mundur**, jadi kita menang. Disimpan
+  sebagai `Menang` dengan skor `21 - 0`, `21 - 0` dan catatan `Menang WO`.
+- **Skor dibaca `kita - lawan`.** Contoh `21 - 15` berarti kita 21, lawan 15.
 - **Laporan existing ditambah babak**, bukan ditimpa.
 - Upload dijalankan dari halaman detail turnamen, sehingga `uidTurnamen`
   diambil dari route.
@@ -162,38 +170,51 @@ Nama Atlet / Pasangan | Sektor | Usia | Lawan | Asal Klub Lawan | Round | Skor S
 
 - `U 15` dinormalisasi menjadi `U15`. Ganda campuran U15 ditolak karena tidak
   ada kodenya.
-- `R 16` → `R16`, `R 128` → `R128`, `SF`, `QF`, `FINAL` dipakai langsung.
-- Skor `6 - 15` dibaca `[6, 15]`.
+- Usia memakai bucket `under`: `≤15` → `U15`, `16-17` → `U17`, `18-19` → `U19`.
+  Jadi `U16` dihitung `U17` dan `U13` dihitung `U15`. `U20` ke atas ditolak
+  karena tidak ada kode sektornya.
+- Kolom sektor menerima teks (`Tunggal Putra`) atau kode langsung (`TPA`).
+- `R 16` → `R16`, `R 128` → `R128`, `SEMIFINAL` → `SF`. Semua round enum
+  diterima: `R512` sampai `FINAL`.
 
 ### Aturan proses
 
 - Grup per `(uidAtlet, uidPartnerAtlet, sektor)`.
-- Babak diurutkan ascending `R128 → R64 → R32 → R16 → QF → SF → FINAL` agar
-  aturan babak berurutan terpenuhi, walaupun urutan baris di sheet acak.
+- Babak diurutkan ascending `R512 → R256 → R128 → R64 → R32 → R16 → QF → SF →
+  FINAL` agar aturan babak berurutan terpenuhi, walaupun urutan baris di sheet
+  acak.
 - Cari laporan existing. Ada → tambah babak. Tidak ada → buat laporan lalu
   tambah babak.
 - Satu transaksi untuk seluruh import.
 - Aturan yang sudah ada tetap berlaku: babak setelah `Kalah`/`Walkover`
   ditolak, dan set 3 wajib saat kedudukan 1-1.
 - `tanggalBabak` dan `namaPasanganLawan` dikosongkan karena tidak ada di sheet.
+  `asalKlubLawan` diambil dari kolom `Asal Klub Lawan`.
+- Duplikat `babak` dalam satu grup ditolak. Tanpa ini, upsert menimpa babak
+  yang sama tanpa pemberitahuan.
+- Atlet yang sama pada sektor yang sama dengan pasangan berbeda ditolak,
+  karena unique database hanya `(uidTurnamen, uidAtlet, sektor)`.
 
-### API rencana
+### API
 
 | Method | Endpoint | Fungsi |
 |---|---|---|
 | `POST` | `/match-report/import-excel` | Upload `multipart/form-data`: `file`, `uidTurnamen`, `dryRun` |
-| `GET` | `/match-report/import-template` | Unduh template `.xlsx` berisi header dan satu baris contoh |
+| `GET` | `/match-report/import-template` | Unduh template `.xlsx` berisi header, contoh baris, dan sheet petunjuk |
 
-Permission: `match-report:manage`. Dry-run mengembalikan baris tervalidasi,
-jumlah laporan/babak yang akan dibuat, dan daftar error per baris. Commit
-ditolak bila masih ada baris error.
+Permission: `match-report:manage`. Dry-run mengembalikan `totalRows`,
+`validRows`, `invalidRows`, `reportsToCreate`, `roundsToAdd`, dan `errors` per
+baris. Commit ditolak `422` bila masih ada baris error.
 
-### Frontend rencana
+Kedua route didefinisikan sebelum `GET /:uidHistori` agar tidak tertangkap
+sebagai parameter.
+
+### Frontend
 
 - `MatchReportImportModal.jsx` mengikuti pola `AthleteImportModal`: unduh
   template, upload, preview dry-run, lalu commit.
-- Tombol `Import Excel` di `TournamentReportListPage.jsx` di sebelah
-  `Buat Laporan`.
+- Tombol `Import Excel` di `TournamentReportListPage.jsx`, tampil untuk role
+  dengan `match-report:manage`.
 - Setelah commit: tutup modal, muat ulang daftar, tampilkan notifikasi.
 
 ---
@@ -214,6 +235,10 @@ Rename dan perbaikan pencarian:
 
 Import Excel:
 
-- [ ] Importer dan endpoint.
-- [ ] Dry-run contoh data dengan Bye.
-- [ ] Commit dan verifikasi babak tersimpan berurutan.
+- [x] Importer dan endpoint.
+- [x] Parse template: header berulang dilewati, `Bye` dikenali, alias round
+      (`SEMIFINAL` → `SF`), normalisasi usia (`U 17` → `U17`).
+- [x] Contoh spreadsheet nyata: dua blok header, `WO` di kolom skor, bucket
+      usia (`U 16` → `U17`, `13` → `U15`, `U 20` ditolak).
+- [x] Dry-run contoh data dengan Bye.
+- [ ] Uji commit pada database dan verifikasi babak tersimpan berurutan.

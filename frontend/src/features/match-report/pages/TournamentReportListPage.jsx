@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CalendarDays,
+  FileSpreadsheet,
   Loader2,
   MapPin,
   Plus,
@@ -16,6 +17,7 @@ import { getLevelTheme } from "../../../constants/competition";
 import { competitionApi } from "../../competition/api/competition.api";
 import { matchReportApi } from "../api/match-report.api";
 import MatchReportActionModal from "../components/MatchReportActionModal";
+import MatchReportImportModal from "../components/MatchReportImportModal";
 import {
   HASIL_STYLE,
   ROUND_LABEL,
@@ -51,6 +53,8 @@ export default function TournamentReportListPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -103,7 +107,7 @@ export default function TournamentReportListPage() {
     return () => {
       cancelled = true;
     };
-  }, [uidTurnamen, page, search, sektorFilter]);
+  }, [uidTurnamen, page, search, sektorFilter, reloadToken]);
 
   useEffect(() => {
     if (competition) return undefined;
@@ -211,13 +215,22 @@ export default function TournamentReportListPage() {
           </select>
         </div>
 
-        <div className="sm:ml-auto">
+        <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row">
+          {canInput && (
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-brand bg-white px-5 py-2.5 text-sm font-bold text-brand shadow-xs transition hover:bg-brand/5 sm:w-auto"
+            >
+              <FileSpreadsheet className="h-4 w-4" /> Import Excel
+            </button>
+          )}
           <button
             type="button"
             onClick={() =>
               navigate(`/turnamen/${uidTurnamen}/laporan/tambah`)
             }
-            className="flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-brand-dark"
+            className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-brand-dark sm:w-auto"
           >
             <Plus className="h-4 w-4" /> Buat Laporan
           </button>
@@ -386,6 +399,16 @@ export default function TournamentReportListPage() {
           navigate(`/laporan-pertandingan/${report.uidHistori}`, {
             state: { from: "tournament", uidTurnamen },
           });
+        }}
+      />
+
+      <MatchReportImportModal
+        open={importOpen}
+        uidTurnamen={uidTurnamen}
+        onClose={() => setImportOpen(false)}
+        onImported={() => {
+          setPage(1);
+          setReloadToken((value) => value + 1);
         }}
       />
     </div>
