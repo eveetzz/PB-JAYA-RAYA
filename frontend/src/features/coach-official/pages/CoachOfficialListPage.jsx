@@ -7,6 +7,7 @@ import CoachOfficialSummaryCards from '../components/CoachOfficialSummaryCards';
 import CoachOfficialCard from '../components/CoachOfficialCard';
 import AddChoiceModal from '../components/AddChoiceModal';
 import ImportModal from '../components/ImportModal';
+import ExportButton from '../../export/components/ExportButton';
 import { coachOfficialApi } from '../api/coach-official.api';
 import { STAFF_TIPE, TIPE_ALL } from '../constants';
 import { useAuth } from '../../../context/AuthContext';
@@ -249,16 +250,34 @@ export default function CoachOfficialListPage() {
           />
         </div>
 
-        {canEdit && (
-          <button
-            type="button"
-            onClick={handleAdd}
-            className="h-12 w-full sm:w-auto flex items-center justify-center gap-2 bg-brand px-6 rounded font-bold text-base text-white hover:bg-brand-dark transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            {addLabel}
-          </button>
-        )}
+        <div className="flex items-stretch gap-3 sm:gap-4">
+          {canEdit && (
+            <button
+              type="button"
+              onClick={handleAdd}
+              aria-label={addLabel}
+              className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded bg-brand px-3 font-bold text-sm text-white transition-colors hover:bg-brand-dark sm:flex-none sm:gap-2 sm:px-6 sm:text-base"
+            >
+              <Plus className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">Tambah</span>
+              <span className="hidden sm:inline">{addLabel}</span>
+            </button>
+          )}
+
+          {canEdit && (
+            <ExportButton
+              className="flex-1 sm:flex-none"
+              types={
+                selectedTipe === STAFF_TIPE.PELATIH
+                  ? ['pelatih']
+                  : selectedTipe === STAFF_TIPE.OFFICIAL
+                    ? ['official']
+                    : ['pelatih', 'official']
+              }
+              onError={(message) => showNotice('error', message)}
+            />
+          )}
+        </div>
       </div>
 
       {loading ? (

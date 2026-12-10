@@ -19,6 +19,9 @@ export const PERMISSIONS = {
   "admin:official:manage": { role: ["Admin", "Manajemen"] },
   "admin:official:delete": { role: ["Admin"] },
 
+  // Export master data (atlet, pelatih, official) ke spreadsheet.
+  "data:export": { role: ["Admin", "Manajemen"] },
+
   "admin:user:manage": { role: ["Admin"] },
   "admin:user:assign-roles": { role: ["Admin", "Manajemen"] },
 

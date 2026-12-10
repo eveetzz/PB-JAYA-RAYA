@@ -1,4 +1,6 @@
-import { Award, Check, Dumbbell, User, XCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Award, Check, Dumbbell, Eye, User, XCircle } from 'lucide-react';
+import FileViewerModal from '../../../components/common/FileViewerModal';
 import {
   COACH_CERTIFICATIONS,
   formatDate,
@@ -95,6 +97,7 @@ function CoachOverviewCard({ coach, foto }) {
 }
 
 export default function CoachProfileSummary({ coach, getFile }) {
+  const [preview, setPreview] = useState(null);
   const sektorList =
     Array.isArray(coach.sektor) && coach.sektor.length
       ? coach.sektor
@@ -160,19 +163,36 @@ export default function CoachProfileSummary({ coach, getFile }) {
                         {cert.label}
                       </td>
                       <td className="px-4 py-2.5">
-                        <div className="flex justify-center">
+                        <div className="flex justify-center items-center gap-2">
                           {file?.url ? (
-                            <a
-                              href={file.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center justify-center w-6 h-6 rounded-sm bg-[#b80012] hover:bg-[#9a0010]"
-                              title={`Lihat ${cert.label}`}
-                            >
-                              <Check className="w-4 h-4 text-white" />
-                            </a>
+                            <>
+                              <a
+                                href={file.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center justify-center w-8 h-8 rounded-sm bg-[#b80012] hover:bg-[#9a0010]"
+                                title={`Lihat ${cert.label}`}
+                              >
+                                <Check className="w-4 h-4 text-white" />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreview({
+                                    url: file.url,
+                                    name: file.name,
+                                    label: cert.label,
+                                  })
+                                }
+                                className="flex items-center justify-center w-8 h-8 rounded-sm border border-[#b80012] text-[#b80012] hover:bg-[#b80012]/5 transition-colors"
+                                title={`Pratinjau ${cert.label}`}
+                                aria-label={`Pratinjau ${cert.label}`}
+                              >
+                                <Eye className="w-4 h-4" />
+                              </button>
+                            </>
                           ) : (
-                            <div className="flex items-center justify-center w-6 h-6 rounded-sm border border-line">
+                            <div className="flex items-center justify-center w-8 h-8 rounded-sm border border-line">
                               <XCircle className="w-4 h-4 text-[#ba1a1a]" />
                             </div>
                           )}
@@ -190,6 +210,12 @@ export default function CoachProfileSummary({ coach, getFile }) {
       <div className="lg:col-span-2">
         <CoachOverviewCard coach={coach} foto={getFile('foto')} />
       </div>
+
+      <FileViewerModal
+        open={Boolean(preview)}
+        file={preview}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }

@@ -217,6 +217,15 @@ export const getAthletes = async (query = {}, uidAtlet) => {
   };
 };
 
+// Seluruh atlet aktif untuk export Excel. Tanpa pagination dan tanpa filter
+// pencarian, karena export selalu mengambil semua data yang belum dihapus.
+export const findAllForExport = async () => {
+  return prisma.mAtlet.findMany({
+    where: { deletedAt: null },
+    orderBy: { namaLengkap: "asc" },
+  });
+};
+
 export const findByUid = async (id) => {
   const checkUser = await prisma.mAtlet.findFirst({
     where: {

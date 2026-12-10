@@ -1,6 +1,8 @@
+import { useState } from "react";
 import {
   CalendarDays,
   Check,
+  Eye,
   FileText,
   Flag,
   MapPin,
@@ -8,6 +10,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import FileViewerModal from "../../../components/common/FileViewerModal";
 import { ATHLETE_DOCUMENTS } from "../constants";
 
 const formatYear = (value) => {
@@ -162,6 +165,7 @@ function OverviewCard({ athlete, foto }) {
 // Ringkasan profil atlet. Presentational murni: data dan berkas disiapkan
 // pemanggil lewat `getFile(field)` => { url, name }.
 export default function AthleteProfileSummary({ athlete, getFile }) {
+  const [preview, setPreview] = useState(null);
   const pribadiRows = [
     ["NIK", athlete.nik],
     ["ID PBSI", athlete.idPbsi],
@@ -226,19 +230,36 @@ export default function AthleteProfileSummary({ athlete, getFile }) {
                         {doc.label}
                       </td>
                       <td className="px-4 py-2.5">
-                        <div className="flex justify-center">
+                        <div className="flex justify-center items-center gap-2">
                           {file?.url ? (
-                            <a
-                              href={file.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center justify-center w-6 h-6 rounded-sm bg-brand hover:bg-brand-dark transition-colors"
-                              title={`Lihat ${doc.label}`}
-                            >
-                              <Check className="w-4 h-4 text-white" />
-                            </a>
+                            <>
+                              <a
+                                href={file.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center justify-center w-8 h-8 rounded-sm bg-brand hover:bg-brand-dark transition-colors"
+                                title={`Lihat ${doc.label}`}
+                              >
+                                <Check className="w-4 h-4 text-white" />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreview({
+                                    url: file.url,
+                                    name: file.name,
+                                    label: doc.label,
+                                  })
+                                }
+                                className="flex items-center justify-center w-8 h-8 rounded-sm border border-brand text-brand hover:bg-brand/5 transition-colors"
+                                title={`Pratinjau ${doc.label}`}
+                                aria-label={`Pratinjau ${doc.label}`}
+                              >
+                                <Eye className="w-4 h-4" />
+                              </button>
+                            </>
                           ) : (
-                            <div className="flex items-center justify-center w-6 h-6 rounded-sm border border-line">
+                            <div className="flex items-center justify-center w-8 h-8 rounded-sm border border-line">
                               <XCircle className="w-4 h-4 text-[#ba1a1a]" />
                             </div>
                           )}
@@ -267,6 +288,12 @@ export default function AthleteProfileSummary({ athlete, getFile }) {
           </span>
         </div>
       </section>
+
+      <FileViewerModal
+        open={Boolean(preview)}
+        file={preview}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }

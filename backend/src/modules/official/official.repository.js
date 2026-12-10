@@ -126,6 +126,14 @@ export const getOfficials = async (query = {}) => {
   };
 };
 
+// Seluruh official aktif untuk export Excel. Tanpa pagination dan pencarian.
+export const findAllForExport = async () => {
+  return prisma.mOfficial.findMany({
+    where: { deletedAt: null },
+    orderBy: { namaLengkap: "asc" },
+  });
+};
+
 export const updateOfficial = async (id, data, userUid, fotoPath) => {
   return prisma.mOfficial.update({
     where: { uidOfficial: id },

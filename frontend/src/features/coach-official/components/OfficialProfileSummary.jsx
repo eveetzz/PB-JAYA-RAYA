@@ -1,4 +1,6 @@
-import { Check, FileText, User, XCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Eye, FileText, User, XCircle } from 'lucide-react';
+import FileViewerModal from '../../../components/common/FileViewerModal';
 import {
   formatDate,
   genderLabel,
@@ -95,6 +97,7 @@ function OfficialOverviewCard({ official, foto }) {
 }
 
 export default function OfficialProfileSummary({ official, getFile }) {
+  const [preview, setPreview] = useState(null);
   const pribadiRows = [
     ['NIK', official.nik],
     ['Nama Lengkap', official.namaLengkap, true],
@@ -134,19 +137,36 @@ export default function OfficialProfileSummary({ official, getFile }) {
                     Foto Official
                   </td>
                   <td className="px-4 py-2.5">
-                    <div className="flex justify-center">
+                    <div className="flex justify-center items-center gap-2">
                       {foto?.url ? (
-                        <a
-                          href={foto.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center justify-center w-6 h-6 rounded-sm bg-[#b80012] hover:bg-[#9a0010]"
-                          title="Lihat foto official"
-                        >
-                          <Check className="w-4 h-4 text-white" />
-                        </a>
+                        <>
+                          <a
+                            href={foto.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center justify-center w-8 h-8 rounded-sm bg-[#b80012] hover:bg-[#9a0010]"
+                            title="Lihat foto official"
+                          >
+                            <Check className="w-4 h-4 text-white" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreview({
+                                url: foto.url,
+                                name: foto.name,
+                                label: 'Foto Official',
+                              })
+                            }
+                            className="flex items-center justify-center w-8 h-8 rounded-sm border border-[#b80012] text-[#b80012] hover:bg-[#b80012]/5 transition-colors"
+                            title="Pratinjau foto official"
+                            aria-label="Pratinjau foto official"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        </>
                       ) : (
-                        <div className="flex items-center justify-center w-6 h-6 rounded-sm border border-line">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-sm border border-line">
                           <XCircle className="w-4 h-4 text-[#ba1a1a]" />
                         </div>
                       )}
@@ -162,6 +182,12 @@ export default function OfficialProfileSummary({ official, getFile }) {
       <div className="lg:col-span-2">
         <OfficialOverviewCard official={official} foto={foto} />
       </div>
+
+      <FileViewerModal
+        open={Boolean(preview)}
+        file={preview}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }

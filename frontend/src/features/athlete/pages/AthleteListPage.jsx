@@ -6,6 +6,7 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog";
 import AthleteCard from "../components/AthleteCard";
 import AddAthleteChoiceModal from "../components/AddAthleteChoiceModal";
 import AthleteImportModal from "../components/AthleteImportModal";
+import ExportButton from "../../export/components/ExportButton";
 import { athleteApi } from "../api/athlete.api";
 import { useAuth } from "../../../context/AuthContext";
 import { ROLES } from "../../../constants/role";
@@ -191,16 +192,28 @@ export default function AthleteListPage() {
             />
           </div>
 
-          {canEdit && (
-            <button
-              type="button"
-              onClick={() => setChoiceOpen(true)}
-              className="flex items-center justify-center gap-2 h-12 px-6 bg-brand hover:bg-brand-dark text-white rounded font-semibold text-sm transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              Tambah Atlet
-            </button>
-          )}
+          <div className="flex items-stretch gap-3 sm:gap-4">
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => setChoiceOpen(true)}
+                aria-label="Tambah Atlet"
+                className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded bg-brand px-3 font-semibold text-sm text-white transition-colors hover:bg-brand-dark sm:flex-none sm:gap-2 sm:px-6"
+              >
+                <Plus className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">Tambah</span>
+                <span className="hidden sm:inline">Tambah Atlet</span>
+              </button>
+            )}
+
+            {canEdit && (
+              <ExportButton
+                types={["atlet"]}
+                className="flex-1 sm:flex-none"
+                onError={(message) => showNotice("error", message)}
+              />
+            )}
+          </div>
         </div>
       )}
 

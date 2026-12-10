@@ -191,6 +191,16 @@ export const getCoaches = async (query = {}) => {
   };
 };
 
+// Seluruh pelatih aktif untuk export Excel. `include` dipakai agar nama
+// sektor aktif ikut terbaca sebagai kolom `sektor`.
+export const findAllForExport = async () => {
+  return prisma.mPelatih.findMany({
+    where: { deletedAt: null },
+    include: coachInclude,
+    orderBy: { namaLengkap: "asc" },
+  });
+};
+
 export const updateCoach = async (
   id,
   data,
