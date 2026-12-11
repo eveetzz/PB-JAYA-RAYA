@@ -19,6 +19,7 @@ Dokumen ini mencatat urutan rencana pengembangan modul aplikasi **PB Jaya Raya**
 | `MS-09` | **Migrasi Database PostgreSQL → MySQL** | ✅ Completed | [`docs/milestones/09-postgresql-to-mysql-migration.md`](./09-postgresql-to-mysql-migration.md) |
 | `MS-10` | **Rename Master Turnamen & Import Excel Laporan Pertandingan** | ✅ Completed (uji UI manual menyusul) | [`docs/milestones/10-turnamen-rename-dan-import-excel.md`](./10-turnamen-rename-dan-import-excel.md) |
 | `MS-11` | **Export Data Master (Excel) & Pratinjau Berkas** | ✅ Completed (uji UI manual menyusul) | [`docs/milestones/11-export-data-excel.md`](./11-export-data-excel.md) |
+| `MS-12` | **Dashboard per Role** | ✅ Completed (uji UI manual menyusul) | [`docs/milestones/12-dashboard.md`](./12-dashboard.md) |
 
 ---
 
